@@ -17,7 +17,7 @@ def get_gaunt(T,nu):
            - nu: float - Observing frequency, in Hz
     It also takes into account the ionization state (Z - read from __init__.py)
     """
-    g = 10.6 + 1.90 * np.log10(T) - 1.26 * np.log10(Z * nu)
+    g = 9.77 + 1.27 * np.log10(T**1.5 / (Z * nu))
     return g
 
 def ff_absorption(M_star, nu_ecm, T_wind, m_av, X_p, M_dot, R_ff_in, R_ff_out, NSTEPS_FF):
