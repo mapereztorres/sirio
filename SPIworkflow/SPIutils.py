@@ -736,7 +736,7 @@ def Mdot_star(R_star, M_star, Prot_star):
     R_sun = 1; M_sun = 1
     a = 4./3
     b = -10./3 
-    M_dot_sun_fit = 1.4e-14 #Sun mass-loss rate, in g/s
+    M_dot_sun_fit = 1.4e-14 #Sun mass-loss rate, in Msun/yr (J+2015 fit value)
     Omega_sun_fit = 2.67e-6 # Sun angular speed, in rad/s - equals to Prot_sun = 27.2367 days
     Omega_star = 2*np.pi / (Prot_star*86400)
     Mdot = M_dot_sun_fit * (R_star/R_sun)**2 * (Omega_star/Omega_sun_fit)**a * (M_star/M_sun)**b
