@@ -490,8 +490,7 @@ def get_alfven(rho_sw_planet, B_sw, B_r, v_rel, v_sw):
     M_A   = v_rel/v_alf # Alfven mach number
     
     #Radial Alfvén speed
-    mu_0_cgs = 1.0 # magnetic permeability in vacuum, in cgs units
-    v_alf_r = B_r / np.sqrt(mu_0_cgs * rho_sw_planet) # in cm/s
+    v_alf_r = B_r / np.sqrt(4.0 * np.pi * rho_sw_planet) # in cm/s (Gaussian units)
     M_A_radial = np.abs(v_sw / v_alf_r)
 
     return v_alf, M_A, v_alf_r, M_A_radial
