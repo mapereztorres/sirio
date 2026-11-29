@@ -217,7 +217,10 @@ for indi in planet_array:
     v_sound, r_sonic, v_sw = spi.v_stellar_wind(d_orb, M_star, T_corona, m_av)
 
     # Stellar wind velocity at the closest distance to the star, in cm/s
-    v_sw_base = v_sw[0]    
+    # Stellar wind velocity at the base of the corona (r = R_star), in cm/s.
+    # Not v_sw[0]: in the M_DOT and B_PL studies d_orb = [r_orb]
+    _, _, v_sw_base = spi.v_stellar_wind(np.array([R_star]), M_star, T_corona, m_av)
+    v_sw_base = v_sw_base[0]
      
     # Terminal speed of the isothermal stellar wind, in cm/s
     v_sw_terminal = spi.get_v_sw_terminal(R_star, M_star, T_corona, m_av)
