@@ -310,7 +310,7 @@ def bfield_average(M_planet = 1.0, R_planet = 1.0, Omega_rot_planet = 1.0):
     rho_core = M_planet/R_planet**3
     sigma_conduct=1
     magn_moment_planet_mizutani_slow = (Omega_rot_planet * rho_core / sigma_conduct)**(1/2) * r_core**(3) # Mizutani with slow convection: Magnetic moment, in units of Earth magn. moment
-    magn_moment_planet_mizutani_moderate = Omega_rot_planet**(3/2) * rho_core**(1/2) * sigma_conduct**(-1/4)  * r_core**(7/2) # Mizutani with moderate convection: Magnetic moment, in units of Earth magn. moment
+    magn_moment_planet_mizutani_moderate = Omega_rot_planet**(3/4) * rho_core**(1/2) * sigma_conduct**(-1/4)  * r_core**(7/2) # Mizutani with moderate convection: Magnetic moment, in units of Earth magn. moment
     magn_moment_planet_busse = Omega_rot_planet * rho_core**(1/2) * r_core**(4) # Busse: Magnetic moment, in units of Earth magn. moment
     magn_moment_planet_sano = Omega_rot_planet * rho_core**(1/2) * r_core**(7/2) # Sano: Magnetic moment, in units of Earth magn. moment
     
