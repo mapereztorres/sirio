@@ -445,7 +445,9 @@ for indi in planet_array:
 
 
             # Get flux for the stretch and break model (Lanza 2013 and Strugarek et al.2022)            
-            S_sb = spi.get_S_stretch_and_break(R_obs=R_obs_reconnect, B_sw=B_sw, v_rel=v_rel, B_planet_arr=B_planet_arr,geom_f=geom_f)
+            # Strugarek+2022 Eq. 5 uses the planet radius; keep NaN where there is no magnetosphere
+            R_planet_sb = np.where(np.isnan(R_obs_reconnect), np.nan, Rp)
+            S_sb = spi.get_S_stretch_and_break(R_planet=R_planet_sb, B_sw=B_sw, v_rel=v_rel, B_planet_arr=B_planet_arr,geom_f=geom_f)
             
             
             Flux_sb_min, Flux_sb_max = spi.get_Flux(Omega_min, Omega_max, Delta_nu_cycl, d, S_sb)

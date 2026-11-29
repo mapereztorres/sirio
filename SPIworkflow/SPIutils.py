@@ -823,17 +823,18 @@ def get_S_reconnect(geom_f, R_obs, B_sw, v_rel, gamma = 1.0):
         return S_reconnect, P_d, P_d_mks
         
         
-def get_S_stretch_and_break(R_obs, B_sw, v_rel, B_planet_arr, geom_f): 
+def get_S_stretch_and_break(R_planet, B_sw, v_rel, B_planet_arr, geom_f): 
     """
         OUTPUT: 
             S_sb - Poynting flux (array), in cgs
                           
-            S_sb is computed using Eq. (5) in Strugarek 2022: MNRAS 512, 4556–4572 (2022)
-            
+            S_sb is computed using Eqs. (5) and (6) in Strugarek 2022: MNRAS 512, 4556–4572 (2022)
+            P_SB = 2 pi R_P^2 S_w zeta^(-2) f_AP, with R_P the planet radius (not the
+            magnetopause radius) and zeta = B_sw / B_planet (surface field).
     """  
     xi = B_sw / B_planet_arr
     f_ap = 1 - (1-(3 * xi**(1/3)/(2+xi)))**(1/2)
-    S_sb = 2 * np.pi * (R_obs/1e2)**2 * (xi**(-2) * f_ap) * geom_f * (B_sw/1e4)**2 * (v_rel/1e2)/mu_0_mks
+    S_sb = 2 * np.pi * (R_planet/1e2)**2 * (xi**(-2) * f_ap) * geom_f * (B_sw/1e4)**2 * (v_rel/1e2)/mu_0_mks
     S_sb = S_sb * 1e7 # in cgs units 
     return S_sb     
                 
