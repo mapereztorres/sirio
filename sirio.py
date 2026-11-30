@@ -533,7 +533,13 @@ for indi in planet_array:
 
             
 
-            v_alf_planet_closest=v_alf[closest_index]
+            # Index of the nominal case in the arrays that do not depend on the
+            # planetary field (v_alf, M_A, planetary magnetic moments). In the
+            # B_PL study only B_planet_arr is swept, so those arrays have a
+            # single element.
+            nominal_index = 0 if STUDY == 'B_PL' else closest_index
+
+            v_alf_planet_closest=v_alf[nominal_index]
             
             
             Sigma_P, Sigma_A, alpha_interaction_strength=spi.get_interaction_strength(r_orb,B_star,Bplanet_field,v_alf_planet_closest,M_A,geom_f)
@@ -572,9 +578,9 @@ for indi in planet_array:
             geom = Bfield_geom_arr[ind] 
             #if geom=='Pfss':
             #    geom='PFSS'
-            flux_data[geom]['x'].append(x[closest_index]); print('M_A_nominal',M_A[closest_index])
+            flux_data[geom]['x'].append(x[closest_index]); print('M_A_nominal',M_A[nominal_index])
             #if any(ind > 1 for ind in M_A):
-            if M_A[closest_index]>1:
+            if M_A[nominal_index]>1:
                 flux_data[geom]['Flux_r_S'].append(np.nan)
                 flux_data[geom]['Flux_reconnect'].append(np.nan)
                 flux_data[geom]['Flux_sb'].append(np.nan)  
@@ -594,14 +600,14 @@ for indi in planet_array:
             flux_data[geom]['P_rot'].append(P_rot_star/day)
             flux_data[geom]['T_c (MK)'].append(T_corona)
             flux_data[geom]["Altitude_spi(R_star)"].append(altitude)
-            flux_data[geom]['M_A_nominal'].append(M_A[closest_index])
+            flux_data[geom]['M_A_nominal'].append(M_A[nominal_index])
             if B_planet_law == 'bfield_average':
                 if STUDY=='M_DOT':
                     print('magn_moment_planet: ')
                     print(magn_moment_planet_mizutani_slow,magn_moment_planet_mizutani_moderate,magn_moment_planet_busse,magn_moment_planet_sano)
                     magn_moment_planet = ([magn_moment_planet_mizutani_slow[0],magn_moment_planet_mizutani_moderate[0],magn_moment_planet_busse[0],magn_moment_planet_sano[0]])
                 else:
-                    magn_moment_planet = ([magn_moment_planet_mizutani_slow[closest_index],magn_moment_planet_mizutani_moderate[closest_index],magn_moment_planet_busse[closest_index],magn_moment_planet_sano[closest_index]])
+                    magn_moment_planet = ([magn_moment_planet_mizutani_slow[nominal_index],magn_moment_planet_mizutani_moderate[nominal_index],magn_moment_planet_busse[nominal_index],magn_moment_planet_sano[nominal_index]])
             
             flux_data[geom]['Planet_magnetic_moment'].append(magn_moment_planet)
             #print('flux_data :',flux_data)
