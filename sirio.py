@@ -268,11 +268,12 @@ for indi in planet_array:
     # freq is less than the plasma frequency, the emission is completely absorbed 
     nu_plasma_corona = spi.plasma_freq(n_base_corona * X_e) 
 
-    # Relative speed between stellar wind and obstacle
+    # Relative speed between stellar wind and obstacle, in open field regions
     # Angle between radial vector and relative velocity
     # From Eq. 23 of Turnpenney+18 - Second term of RHS 
     # The vector v_rel = v_sw - v_orb (Eq. 5 in Saur+13, and see also Fig. 1 in Turnpenney+18)
-    v_rel = np.sqrt(v_orb**2 + v_sw**2)  # in cm/s
+    # In closed field regions v_rel is different; see the loop over geometries below.
+    v_rel_open = np.sqrt(v_orb**2 + v_sw**2)  # in cm/s
     #angle_v_rel = np.arctan(v_orb/v_sw)  # in radians
     angle_v_rel = np.arctan2(v_orb,v_sw)  # in radians
     # Compute n_sw_planet, the number density of the wind at the orbital distance to the planet. 
@@ -304,6 +305,20 @@ for indi in planet_array:
                 selected_geometry="CLOSED DIPOLAR MAGNETIC FIELD GEOMETRY"
             elif Bfield_geom_arr[ind] == 'pfss':   
                 selected_geometry="HYBRID PFSS - PARKER SPIRAL MAGNETIC FIELD GEOMETRY"
+            # Relative speed between the stellar plasma and the planet.
+            # In closed field the plasma corotates with the star and does not flow
+            # outwards (Ferraro's isorotation law), so v_rel = |v_orb - Omega_star d|,
+            # purely azimuthal. In open field: radial wind plus orbital motion (the
+            # azimuthal speed of the wind is neglected). The angle angle_v_rel is only
+            # used in open field, since geom_f = 1 in closed field.
+            if Bfield_geom_arr[ind] == 'closed_dipole':
+                closed_field = np.ones(len(d_orb), dtype=bool)
+            elif Bfield_geom_arr[ind] == 'pfss':
+                closed_field = d_orb/R_star <= R_SS   # same boundary as in get_bfield_comps
+            else:
+                closed_field = np.zeros(len(d_orb), dtype=bool)
+            v_rel = np.where(closed_field, np.abs(v_orb - v_corot), v_rel_open)  # in cm/s
+
             # get magnetic field components
             B_r, B_phi, B_sw, angle_B, theta, geom_f = spi.get_bfield_comps(Bfield_geom_arr[ind], B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel)
             
