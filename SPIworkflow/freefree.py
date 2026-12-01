@@ -10,15 +10,28 @@ import numpy as np
 
 def get_gaunt(T,nu):
     """
-    Computes the Gaunt factor in the radio regime, using the expressions in references
-    19 and 21 in Cox (2000). 
+    Computes the thermally averaged free-free Gaunt factor in the radio regime
+    (h nu << k T), using its two asymptotic forms (Rybicki & Lightman 1979, Sect. 5.3;
+    Dulk 1985, ARA&A 23, 169):
 
-    OUTPUT - g:  float - Gaunt factor
+    - Classical regime, T < 3.16e5 Z^2 K (= 2 Ry Z^2 / k; Oster 1961):
+          g = sqrt(3)/pi * [ln((2kT)^(3/2) / (pi Z e^2 m_e^(1/2) nu)) - 5 gamma/2]
+            = 9.77 + 1.27 log10(T^(3/2) / (Z nu))
+    - Quantum (uncertainty-principle) regime, T > 3.16e5 Z^2 K, which applies to
+      stellar coronae:
+          g = sqrt(3)/pi * ln(4 k T / (zeta h nu)),  zeta = exp(gamma)
+            = 13.55 + 1.27 log10(T / nu)
+
+    gamma is Euler's constant. At the boundary the two forms differ by about 0.3 (3%).
+
+    OUTPUT - g:  float or array - Gaunt factor
     INPUT  - T:  float - Temperature of the wind,  in Kelvin
-           - nu: float - Observing frequency, in Hz
-    It also takes into account the ionization state (Z - read from __init__.py)
+           - nu: float or array - Observing frequency, in Hz
+    It also takes into account the ionization state (Z - read from setup.py)
     """
-    g = 9.77 + 1.27 * np.log10(T**1.5 / (Z * nu))
+    g_classical = 9.77 + 1.27 * np.log10(T**1.5 / (Z * nu))
+    g_quantum   = 13.55 + 1.27 * np.log10(T / nu)
+    g = np.where(T < 3.16e5 * Z**2, g_classical, g_quantum)
     return g
 
 @lru_cache(maxsize=8)

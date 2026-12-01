@@ -1,4 +1,3 @@
-
 ## Star-planet Interaction (model)
 ## Sub-Alfvenic flux for both a Parker spiral magnetic field configuration and a closed dipolar field configuration
 
