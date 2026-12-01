@@ -11,6 +11,18 @@ import math as math
 
 # FUNCTION DEFINITIONS 
 
+def insert_nominal(grid, nominal):
+    """Return the sorted grid with the nominal value added to it.
+
+    The value for the planet (e.g., in the comparison of all targets) is
+    taken at the grid point closest to the nominal parameter. Adding the
+    nominal value to the grid makes that point exact. If the nominal value
+    lies outside the grid, the grid is extended to include it.
+    """
+    nominal = float(np.ravel(nominal)[0])
+    return np.unique(np.append(grid, nominal))
+
+
 def get_velocity_comps(M_star, d_orb, P_rot_star):
     """ 
     OUTPUT: v_orb - Orbital/Keplerian speed of planet (array), in cm/s
