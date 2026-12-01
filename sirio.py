@@ -204,12 +204,16 @@ for indi in planet_array:
     if STUDY == "D_ORB":
         Nsteps = int(2*d_orb_max)
         d_orb  = np.linspace(1.02, d_orb_max, Nsteps) * R_star # Array of (orbital) distances to the star, in cm 
+        d_orb  = spi.insert_nominal(d_orb, r_orb) # include the planet orbit exactly
+        Nsteps = len(d_orb)
         #d_orb  = np.linspace(1.02, r_orb/R_star, 2)
         M_star_dot_arr = np.array([M_star_dot]) # Convert to a numpy array of 1 element for safety reasons
     elif STUDY == "M_DOT":
         d_orb  = np.array([r_orb])
         Nsteps = int(M_DOT_STRETCH * np.log10(M_DOT_MAX/M_DOT_MIN))
         M_star_dot_arr = np.logspace(np.log10(M_DOT_MIN), np.log10(M_DOT_MAX), Nsteps)
+        M_star_dot_arr = spi.insert_nominal(M_star_dot_arr, M_star_dot) # include the nominal mass-loss rate exactly
+        Nsteps = len(M_star_dot_arr)
     elif STUDY == "B_PL":
         Nsteps = round( (B_PL_MAX - B_PL_MIN) / STEP)
         d_orb = np.array([r_orb])
@@ -362,6 +366,7 @@ for indi in planet_array:
             if STUDY == "B_PL":
                 B_planet_Sano = B_planet_arr # Planet magnetic field at r_orb. 1-element array, in Gauss. 
                 B_planet_arr  = np.linspace(B_PL_MIN, B_PL_MAX, Nsteps)
+                B_planet_arr  = spi.insert_nominal(B_planet_arr, B_planet_Sano) # include the nominal planetary field exactly
                 
 
                     
