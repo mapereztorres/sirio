@@ -32,15 +32,11 @@ the user. This is controlled from within file `setup.py` (`INPUT_TABLE = False` 
 single target; `INPUT_TABLE = True` for a list of targets), which reads the
 relevant input files in `INPUT/`. 
 
-## colormap branch
-
-This branch (`colormap`) was frozen on the 8th of October 2026. The main difference with
-the previous version (branch `sirio-paper`, which you can use to reproduce the
-results in the paper below) is that it automatically produces additional, useful
-plots of the beta-mdot parameter space (beta is the efficiency in
-converting Poynting flux into radio emission; mdot is the stellar mass-loss
-rate, in units of the solar mass-loss rate). Those plots are much more
-informative than the ones we used to use before.
+The current version automatically produces additional, useful plots of the
+beta-mdot parameter space (beta is the efficiency in converting Poynting flux
+into radio emission; mdot is the stellar mass-loss rate, in units of the solar
+mass-loss rate). Those plots are much more informative than the ones we used
+to use before.
 
 ##  Developers
 
@@ -104,7 +100,7 @@ The following file structure of SIRIO should be self-explanatory.
 │   ├── plot_effective_radius.py
 │   └── plot_flux_density.py
 ├── README.md
-├── setup.py       - file to set up the parameters for the runs of sirio.py
+├── setup.py      - file to set up the parameters for the runs of sirio.py
 ├── sirio.py      - main script
 ├── sirio.yml     - yml file to create a python environment to run the code
 └── SPIworkflow
