@@ -226,7 +226,7 @@ COMPUTE_BSA = False
 
 ## The standard avlue for OMEGA_MIN for SPI is
 ## taken from the Io-Jupiter interaction.
-## OMEGA_JUPITER_IO = 0.16 sterradians (DAM emission from a single flux tube)
+## OMEGA_JUPITER_IO = 0.16 #sterradians (DAM emission from a single flux tube)
 OMEGA_MIN = OMEGA_JUPITER_IO
 
 # OMEGA_MAX due to star-planet interaction is at most a few times OMEGA_MIN
