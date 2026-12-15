@@ -228,7 +228,7 @@ COMPUTE_BSA = False
 ## taken from the Io-Jupiter interaction.
 OMEGA_JUPITER_IO = 0.16 #sterradians (DAM emission from a single flux tube)
 
-OMEGA_MIN = 1.6-1*OMEGA_JUPITER_IO
+OMEGA_MIN = 1.6e-1*OMEGA_JUPITER_IO
 
 # OMEGA_MAX due to star-planet interaction is at most a few times OMEGA_MIN
 # Note: Many papers have wrongly assumed OMEGA_MAX = 1.6 (sterr), which is the 
