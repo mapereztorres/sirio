@@ -16,12 +16,13 @@ Changes that modify the predicted fluxes:
   magnetic moment scales as Omega^(3/4), not Omega^(3/2). Tidally locked
   planets get stronger fields, the more so the longer the orbital period:
   B_planet is 1.6 times larger for Proxima b (11 d) and 2.9 times larger for
-  GJ 896 Ab (284 d). Together with the solid angle, the Alfven-wing and
-  reconnection fluxes grow by factors of 3.2 to 4.4 (up to 7.1 for the
-  Alfven wing of GJ 896 Ab, which is super-Alfvenic at its orbit).
+  GJ 896 Ab (284 d). The Alfven-wing and reconnection fluxes grow by factors
+  of 1.0 to 1.4 (up to 2.2 for the Alfven wing of GJ 896 Ab, which is
+  super-Alfvenic at its orbit).
 * Stretch-and-break power: uses the planet radius, as in Strugarek et al.
-  (2022, Eqs. 5-6), not the magnetopause radius. Together with the changes
-  above, the stretch-and-break flux changes by factors of 1.2 to 5.6.
+  (2022, Eqs. 5-6), not the magnetopause radius. Together with the stronger
+  planetary fields, the stretch-and-break flux changes by factors of 0.4 to
+  1.7.
 * Free-free absorption: standard radio Gaunt factor,
   g = 9.77 + 1.27 log10(T^1.5 / (Z nu)). Optical depths are about 9% smaller;
   this matters only where the absorption is strong.
