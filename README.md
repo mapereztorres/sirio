@@ -45,7 +45,8 @@ to use before.
 **Predicted flux densities change. Results obtained with v1.0 should be
 recomputed.** The factors below are NEW/OLD ratios at the nominal position of
 the planet, for the targets in `tools/reference_targets.csv` (Trappist-1 b,
-YZ Ceti b, Proxima b, GJ 1151 hypothetical planets).
+YZ Ceti b, Proxima b, GJ 1151 hypothetical planets, and the giant planets
+HD 189733 b and GJ 896 Ab).
 
 Changes that modify the predicted fluxes:
 
@@ -56,9 +57,11 @@ Changes that modify the predicted fluxes:
   band now has the right order.
 * Mizutani et al. (1992) moderate-rotation law (`bfield_average`): the
   magnetic moment scales as Omega^(3/4), not Omega^(3/2). Tidally locked
-  planets get stronger fields: B_planet up to 1.6 times larger (Proxima b).
-  Together with the solid angle, the Alfven-wing and reconnection fluxes grow
-  by factors of 3.2 to 4.4.
+  planets get stronger fields, the more so the longer the orbital period:
+  B_planet is 1.6 times larger for Proxima b (11 d) and 2.9 times larger for
+  GJ 896 Ab (284 d). Together with the solid angle, the Alfven-wing and
+  reconnection fluxes grow by factors of 3.2 to 4.4 (up to 7.1 for the
+  Alfven wing of GJ 896 Ab, which is super-Alfvenic at its orbit).
 * Stretch-and-break power: uses the planet radius, as in Strugarek et al.
   (2022, Eqs. 5-6), not the magnetopause radius. Together with the changes
   above, the stretch-and-break flux changes by factors of 1.2 to 5.6.
@@ -72,7 +75,9 @@ Changes that do not modify the predicted fluxes:
 
 * Radial Alfven speed: missing factor 4 pi in Gaussian units (diagnostic only).
 * Density at the base of the corona (output): computed with the wind speed at
-  R_star, not at the orbit (about 12 times larger for the reference targets).
+  R_star, not at the orbit: 8 to 56 times larger for the reference targets in
+  the `M_DOT` and `B_PL` studies, about 5% larger in `D_ORB` (which used
+  1.02 R_star).
 * `T_corona` is written with three decimals (1.5e6 K was written as 2e+06).
 * Default planetary field (`B_planet_law = 'bfield_fixed'`): correct units; an
   unknown `B_planet_law` now raises an error.
