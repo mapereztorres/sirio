@@ -430,7 +430,7 @@ for indi in planet_array:
             
             # Get flux for the reconnection model (Lanza 2009, A&A)
             R_obs_reconnect=np.copy(R_obs)
-            R_obs_reconnect[np.isclose(R_obs_reconnect, Rp, atol=1e-2)] = np.nan
+            R_obs_reconnect[R_obs_reconnect <= Rp] = np.nan  # no magnetosphere above the surface
             
             #S_reconnect, P_d, P_d_mks = spi.get_S_reconnect(geom_f,R_obs_reconnect, B_sw, v_rel, gamma = 0.5)
             S_reconnect, P_d, P_d_mks = spi.get_S_reconnect(geom_f,R_obs_reconnect, B_sw, v_rel, gamma = 1)
