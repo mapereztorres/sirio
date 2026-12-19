@@ -12,11 +12,6 @@ HD 189733 b and GJ 896 Ab).
 
 Changes that modify the predicted fluxes:
 
-* Beam solid angle (`setup.py`): `OMEGA_MIN` and `OMEGA_MAX` were swapped and
-  ten times too large (1.6 and 0.5 sr). They are now 0.16 sr (the Io-Jupiter
-  value) and 0.48 sr. The maximum flux grows by a factor of 10, the minimum by
-  1.04, and the intermediate (geometric-mean) flux by about 3.2. The min-max
-  band now has the right order.
 * Mizutani et al. (1992) moderate-rotation law (`bfield_average`): the
   magnetic moment scales as Omega^(3/4), not Omega^(3/2). Tidally locked
   planets get stronger fields, the more so the longer the orbital period:

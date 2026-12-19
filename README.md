@@ -44,8 +44,6 @@ to use before.
 
 **Predicted flux densities change: results obtained with v1.0 should be recomputed.**
 
-* Beam solid angle: OMEGA_MIN = 0.16 sr and OMEGA_MAX = 0.48 sr (they were
-  swapped and ten times too large). Nominal fluxes grow by about 3.2.
 * Planetary magnetic field (default `bfield_average` law): corrected Omega
   dependence of the Mizutani et al. (1992) law. Fields are stronger for longer
   orbital periods (x1.6 for Proxima b).
