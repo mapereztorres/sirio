@@ -130,9 +130,10 @@ R_ALFVEN_GUESS = 20.0
 #magnetized_pl_arr = [False, True]
 magnetized_pl_arr = [True]
 
-# Default planetary magnetic field, in Tesla
-# bfield_earth is defined in constants.py
-B_PLANET_DEFAULT = bfield_earth
+# Default planetary magnetic field
+# bfield_earth is defined in constants.py (in Tesla)
+B_PLANET_DEFAULT = 0.5                            # in Gauss (Earth's field = bfield_earth * Tesla2Gauss)
+B_PLANET_DEFAULT /= (bfield_earth * Tesla2Gauss)  # convert to Earth units
 
 # Setting the stellar magnetic field geometry and the value of the 
 # Computation of planetary magnetic field 

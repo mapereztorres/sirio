@@ -330,7 +330,7 @@ for indi in planet_array:
                                                Omega_rot_planet = Omega_planet / Omega_earth)  
                     B_planet_arr *= bfield_earth  # B_planet_arr, in Tesla
                 else: 
-                    B_planet_arr = np.ones(len(Omega_planet)) * B_PLANET_DEFAULT  # B_planet_arr, in Tesla
+                    raise ValueError(f"Unknown B_planet_law: {B_planet_law}")
                
                 B_planet_arr    *=  Tesla2Gauss #  B_planet_arr, in Gauss 
 
