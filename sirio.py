@@ -217,7 +217,10 @@ for indi in planet_array:
     v_sound, r_sonic, v_sw = spi.v_stellar_wind(d_orb, M_star, T_corona, m_av)
 
     # Stellar wind velocity at the closest distance to the star, in cm/s
-    v_sw_base = v_sw[0]    
+    # Stellar wind velocity at the base of the corona (r = R_star), in cm/s.
+    # Not v_sw[0]: in the M_DOT and B_PL studies d_orb = [r_orb]
+    _, _, v_sw_base = spi.v_stellar_wind(np.array([R_star]), M_star, T_corona, m_av)
+    v_sw_base = v_sw_base[0]
      
     # Terminal speed of the isothermal stellar wind, in cm/s
     v_sw_terminal = spi.get_v_sw_terminal(R_star, M_star, T_corona, m_av)
@@ -327,7 +330,7 @@ for indi in planet_array:
                                                Omega_rot_planet = Omega_planet / Omega_earth)  
                     B_planet_arr *= bfield_earth  # B_planet_arr, in Tesla
                 else: 
-                    B_planet_arr = np.ones(len(Omega_planet)) * B_PLANET_DEFAULT  # B_planet_arr, in Tesla
+                    raise ValueError(f"Unknown B_planet_law: {B_planet_law}")
                
                 B_planet_arr    *=  Tesla2Gauss #  B_planet_arr, in Gauss 
 
@@ -427,7 +430,7 @@ for indi in planet_array:
             
             # Get flux for the reconnection model (Lanza 2009, A&A)
             R_obs_reconnect=np.copy(R_obs)
-            R_obs_reconnect[np.isclose(R_obs_reconnect, Rp, atol=1e-2)] = np.nan
+            R_obs_reconnect[R_obs_reconnect <= Rp] = np.nan  # no magnetosphere above the surface
             
             #S_reconnect, P_d, P_d_mks = spi.get_S_reconnect(geom_f,R_obs_reconnect, B_sw, v_rel, gamma = 0.5)
             S_reconnect, P_d, P_d_mks = spi.get_S_reconnect(geom_f,R_obs_reconnect, B_sw, v_rel, gamma = 1)
@@ -442,7 +445,9 @@ for indi in planet_array:
 
 
             # Get flux for the stretch and break model (Lanza 2013 and Strugarek et al.2022)            
-            S_sb = spi.get_S_stretch_and_break(R_obs=R_obs_reconnect, B_sw=B_sw, v_rel=v_rel, B_planet_arr=B_planet_arr,geom_f=geom_f)
+            # Strugarek+2022 Eq. 5 uses the planet radius; keep NaN where there is no magnetosphere
+            R_planet_sb = np.where(np.isnan(R_obs_reconnect), np.nan, Rp)
+            S_sb = spi.get_S_stretch_and_break(R_planet=R_planet_sb, B_sw=B_sw, v_rel=v_rel, B_planet_arr=B_planet_arr,geom_f=geom_f)
             
             
             Flux_sb_min, Flux_sb_max = spi.get_Flux(Omega_min, Omega_max, Delta_nu_cycl, d, S_sb)
@@ -528,7 +533,13 @@ for indi in planet_array:
 
             
 
-            v_alf_planet_closest=v_alf[closest_index]
+            # Index of the nominal case in the arrays that do not depend on the
+            # planetary field (v_alf, M_A, planetary magnetic moments). In the
+            # B_PL study only B_planet_arr is swept, so those arrays have a
+            # single element.
+            nominal_index = 0 if STUDY == 'B_PL' else closest_index
+
+            v_alf_planet_closest=v_alf[nominal_index]
             
             
             Sigma_P, Sigma_A, alpha_interaction_strength=spi.get_interaction_strength(r_orb,B_star,Bplanet_field,v_alf_planet_closest,M_A,geom_f)
@@ -567,9 +578,9 @@ for indi in planet_array:
             geom = Bfield_geom_arr[ind] 
             #if geom=='Pfss':
             #    geom='PFSS'
-            flux_data[geom]['x'].append(x[closest_index]); print('M_A_nominal',M_A[closest_index])
+            flux_data[geom]['x'].append(x[closest_index]); print('M_A_nominal',M_A[nominal_index])
             #if any(ind > 1 for ind in M_A):
-            if M_A[closest_index]>1:
+            if M_A[nominal_index]>1:
                 flux_data[geom]['Flux_r_S'].append(np.nan)
                 flux_data[geom]['Flux_reconnect'].append(np.nan)
                 flux_data[geom]['Flux_sb'].append(np.nan)  
@@ -589,14 +600,14 @@ for indi in planet_array:
             flux_data[geom]['P_rot'].append(P_rot_star/day)
             flux_data[geom]['T_c (MK)'].append(T_corona)
             flux_data[geom]["Altitude_spi(R_star)"].append(altitude)
-            flux_data[geom]['M_A_nominal'].append(M_A[closest_index])
+            flux_data[geom]['M_A_nominal'].append(M_A[nominal_index])
             if B_planet_law == 'bfield_average':
                 if STUDY=='M_DOT':
                     print('magn_moment_planet: ')
                     print(magn_moment_planet_mizutani_slow,magn_moment_planet_mizutani_moderate,magn_moment_planet_busse,magn_moment_planet_sano)
                     magn_moment_planet = ([magn_moment_planet_mizutani_slow[0],magn_moment_planet_mizutani_moderate[0],magn_moment_planet_busse[0],magn_moment_planet_sano[0]])
                 else:
-                    magn_moment_planet = ([magn_moment_planet_mizutani_slow[closest_index],magn_moment_planet_mizutani_moderate[closest_index],magn_moment_planet_busse[closest_index],magn_moment_planet_sano[closest_index]])
+                    magn_moment_planet = ([magn_moment_planet_mizutani_slow[nominal_index],magn_moment_planet_mizutani_moderate[nominal_index],magn_moment_planet_busse[nominal_index],magn_moment_planet_sano[nominal_index]])
             
             flux_data[geom]['Planet_magnetic_moment'].append(magn_moment_planet)
             #print('flux_data :',flux_data)
