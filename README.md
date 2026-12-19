@@ -40,7 +40,7 @@ to use before.
 
 ## Release notes
 
-### v1.1 (2026-11-30): bug fixes
+### v1.1 (2026-12-19): bug fixes
 
 **Predicted flux densities change. Results obtained with v1.0 should be
 recomputed.** The factors below are NEW/OLD ratios at the nominal position of
@@ -65,8 +65,8 @@ Changes that modify the predicted fluxes:
 * Free-free absorption: standard radio Gaunt factor,
   g = 9.77 + 1.27 log10(T^1.5 / (Z nu)). Optical depths are about 9% smaller;
   this matters only where the absorption is strong.
-* Reconnection is masked wherever the magnetopause is at or below the planet
-  surface (`R_obs <= R_p`), instead of using an absolute tolerance.
+* Reconnection (and stretch-and-break) are masked wherever the magnetopause
+  is at or below the planet surface (`R_obs <= R_p`); results are unchanged.
 
 Changes that do not modify the predicted fluxes:
 
