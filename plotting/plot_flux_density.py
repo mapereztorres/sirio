@@ -10,8 +10,64 @@ plt.style.use(['bmh','SPIworkflow/spi.mplstyle'])
 #plt.style.use(['bmh', '/home/torres/Dropbox/python/styles/paper.mplstyle'])
 
 ################################
+# Super-Alfvénic regions (M_A > 1): semi-transparent band plus a label
+SUPER_ALFVENIC_COLOR = 'tab:purple'
+SUPER_ALFVENIC_ALPHA = 0.25
+
+def super_alfvenic_spans(x, M_A, log_x=False):
+    """Return the (left, right) x-limits of every contiguous region with M_A > 1.
+
+    M_A has either the length of x or a single element (B_PL study, where M_A
+    does not depend on the swept planetary field). Region edges are placed
+    halfway between the last sub-Alfvénic and the first super-Alfvénic point
+    (geometric midpoint for a logarithmic x-axis).
+    """
+    x = np.asarray(x, dtype=float)
+    M_A = np.asarray(M_A, dtype=float).ravel()
+    sup = np.full(len(x), M_A[0] > 1) if M_A.size == 1 else (M_A > 1)
+    steps = np.diff(np.concatenate(([0], sup.astype(int), [0])))
+    starts, ends = np.where(steps == 1)[0], np.where(steps == -1)[0]
+
+    def mid(a, b):
+        return np.sqrt(a * b) if (log_x and a > 0 and b > 0) else 0.5 * (a + b)
+
+    spans = []
+    for s, e in zip(starts, ends):     # e is exclusive
+        left = x[0] if s == 0 else mid(x[s - 1], x[s])
+        right = x[-1] if e == len(x) else mid(x[e - 1], x[e])
+        spans.append((left, right))
+    return spans
+
+def shade_super_alfvenic(ax, spans):
+    for left, right in spans:
+        ax.axvspan(left, right, facecolor=SUPER_ALFVENIC_COLOR,
+                   alpha=SUPER_ALFVENIC_ALPHA, lw=0, zorder=0.5)
+
+def label_super_alfvenic(ax, spans):
+    """Write SUPER-ALFVÉNIC in the visible part of each region. Call it after
+    the final x-limits are set. Wide regions get horizontal text, narrow ones
+    vertical text; regions narrower than 2% of the axis are not labelled."""
+    xmin, xmax = ax.get_xlim()
+    log_x = ax.get_xscale() == 'log'
+    f = np.log10 if log_x else (lambda v: v)
+    for left, right in spans:
+        lo, hi = max(left, xmin), min(right, xmax)
+        if hi <= lo:
+            continue
+        frac = (f(hi) - f(lo)) / (f(xmax) - f(xmin))
+        if frac < 0.02:
+            continue
+        xc = 10**((f(lo) + f(hi)) / 2) if log_x else (lo + hi) / 2
+        horizontal = frac > 0.3
+        ax.text(xc, 0.5, 'SUPER-ALFVÉNIC', transform=ax.get_xaxis_transform(),
+                rotation=0 if horizontal else 90, ha='center', va='center',
+                fontsize=16 if horizontal else 14, fontweight='bold',
+                color='indigo', clip_on=True, zorder=5,
+                bbox=dict(facecolor='white', alpha=0.6, edgecolor='none', pad=2))
+
+################################
 # lw, PLOT_MA, plotout taken as defined in __init__.py
-lw = LW 
+lw = LW
 
 # Kepler's third law, with d_orb_mark in units of R_star, 
 # so that period_mark is in days.
@@ -262,19 +318,21 @@ else:
     B_planet_ref = round(float(B_planet_arr[loc_pl][0] / (bfield_earth*Tesla2Gauss) ), 2) 
 
 # 
-x_superalfv='nan'           
+x_superalfv='nan'
+superalfv_spans = []
 if any(ind > 1 for ind in M_A):
     #print('The planet enters super-Afvénic regime')
+    # x_superalfv (first super-Alfvénic point) is written to the TXT output
+    # and used by colormap_mdot.py
     M_A_superalfv_arr=np.where(M_A >1)
     M_A_superalfv_ind=M_A_superalfv_arr[0]
     M_A_superalfv_ind=M_A_superalfv_ind[0]
     x_superalfv=x[M_A_superalfv_ind]
-    if PLOT_M_A == True:
-        ax0.axvline(x = x_superalfv, color='grey',lw=2)
-        ax0.axvspan(x_superalfv, x[-1], facecolor='grey', alpha=0.5)
-    if x_superalfv!=x[0]: 
-        ax2.axvline(x = x_superalfv, color='black',lw=2)
-    ax2.axvspan(x_superalfv, x[-1], facecolor='black', alpha=0.6,hatch='x')
+    # Shade every super-Alfvénic region (there can be more than one)
+    superalfv_spans = super_alfvenic_spans(x, M_A, log_x=(ax2.get_xscale() == 'log'))
+    shade_super_alfvenic(ax2, superalfv_spans)
+    if PLOT_M_A == True and STUDY != 'B_PL':
+        shade_super_alfvenic(ax0, superalfv_spans)
     #print(f'For the study {STUDY}, planet enters a superalfvénic regime at value {STUDY}',x_superalfv)
 
 
@@ -304,6 +362,9 @@ outfile =  STUDY +  "_" + str(Exoplanet.replace(" ", "_")) + geometry + common_s
 if freefree == True:
     outfile = outfile + '_freefree'
 
+
+# Label the super-Alfvénic regions now that the x-limits are final
+label_super_alfvenic(ax2, superalfv_spans)
 
 if PLOTOUT == True:
     plt.tight_layout()
