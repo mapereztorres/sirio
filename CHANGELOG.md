@@ -5,10 +5,13 @@ Release notes for SIRIO. The summary of each release is in `README.md`.
 ## v1.1 (2026-12-19): bug fixes
 
 **Predicted flux densities change. Results obtained with v1.0 should be
-recomputed.** The factors below are NEW/OLD ratios at the nominal position of
-the planet, for the targets in `tools/reference_targets.csv` (Trappist-1 b,
-YZ Ceti b, Proxima b, GJ 1151 hypothetical planets, and the giant planets
-HD 189733 b and GJ 896 Ab).
+recomputed.** Besides the fixes below, v1.1 includes the developments merged
+into `main` since v1.0 (sirio-paper, 2025-08-29) up to 2026-10-09.
+
+The factors below are ratios between v1.1 and `main` before this release, at
+the nominal position of the planet, for the targets in
+`tools/reference_targets.csv` (Trappist-1 b, YZ Ceti b, Proxima b, GJ 1151
+hypothetical planets, and the giant planets HD 189733 b and GJ 896 Ab).
 
 Changes that modify the predicted fluxes:
 

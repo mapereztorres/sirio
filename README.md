@@ -44,6 +44,9 @@ to use before.
 
 **Predicted flux densities change: results obtained with v1.0 should be recomputed.**
 
+Besides the fixes below, v1.1 includes the developments merged into `main`
+since v1.0 (sirio-paper, 2025-08-29) up to 2026-10-09.
+
 * Planetary magnetic field (default `bfield_average` law): corrected Omega
   dependence of the Mizutani et al. (1992) law. Fields are stronger for longer
   orbital periods (x1.6 for Proxima b).
