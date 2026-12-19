@@ -311,7 +311,7 @@ def bfield_average(M_planet = 1.0, R_planet = 1.0, Omega_rot_planet = 1.0):
     rho_core = M_planet/R_planet**3
     sigma_conduct=1
     magn_moment_planet_mizutani_slow = (Omega_rot_planet * rho_core / sigma_conduct)**(1/2) * r_core**(3) # Mizutani with slow convection: Magnetic moment, in units of Earth magn. moment
-    magn_moment_planet_mizutani_moderate = Omega_rot_planet**(3/2) * rho_core**(1/2) * sigma_conduct**(-1/4)  * r_core**(7/2) # Mizutani with moderate convection: Magnetic moment, in units of Earth magn. moment
+    magn_moment_planet_mizutani_moderate = Omega_rot_planet**(3/4) * rho_core**(1/2) * sigma_conduct**(-1/4)  * r_core**(7/2) # Mizutani with moderate convection: Magnetic moment, in units of Earth magn. moment
     magn_moment_planet_busse = Omega_rot_planet * rho_core**(1/2) * r_core**(4) # Busse: Magnetic moment, in units of Earth magn. moment
     magn_moment_planet_sano = Omega_rot_planet * rho_core**(1/2) * r_core**(7/2) # Sano: Magnetic moment, in units of Earth magn. moment
     
@@ -491,8 +491,7 @@ def get_alfven(rho_sw_planet, B_sw, B_r, v_rel, v_sw):
     M_A   = v_rel/v_alf # Alfven mach number
     
     #Radial Alfvén speed
-    mu_0_cgs = 1.0 # magnetic permeability in vacuum, in cgs units
-    v_alf_r = B_r / np.sqrt(mu_0_cgs * rho_sw_planet) # in cm/s
+    v_alf_r = B_r / np.sqrt(4.0 * np.pi * rho_sw_planet) # in cm/s (Gaussian units)
     M_A_radial = np.abs(v_sw / v_alf_r)
 
     return v_alf, M_A, v_alf_r, M_A_radial
@@ -738,7 +737,7 @@ def Mdot_star(R_star, M_star, Prot_star):
     R_sun = 1; M_sun = 1
     a = 4./3
     b = -10./3 
-    M_dot_sun_fit = 1.4e-14 #Sun mass-loss rate, in g/s
+    M_dot_sun_fit = 1.4e-14 #Sun mass-loss rate, in Msun/yr (J+2015 fit value)
     Omega_sun_fit = 2.67e-6 # Sun angular speed, in rad/s - equals to Prot_sun = 27.2367 days
     Omega_star = 2*np.pi / (Prot_star*86400)
     Mdot = M_dot_sun_fit * (R_star/R_sun)**2 * (Omega_star/Omega_sun_fit)**a * (M_star/M_sun)**b
@@ -825,17 +824,18 @@ def get_S_reconnect(geom_f, R_obs, B_sw, v_rel, gamma = 1.0):
         return S_reconnect, P_d, P_d_mks
         
         
-def get_S_stretch_and_break(R_obs, B_sw, v_rel, B_planet_arr, geom_f): 
+def get_S_stretch_and_break(R_planet, B_sw, v_rel, B_planet_arr, geom_f): 
     """
         OUTPUT: 
             S_sb - Poynting flux (array), in cgs
                           
-            S_sb is computed using Eq. (5) in Strugarek 2022: MNRAS 512, 4556–4572 (2022)
-            
+            S_sb is computed using Eqs. (5) and (6) in Strugarek 2022: MNRAS 512, 4556–4572 (2022)
+            P_SB = 2 pi R_P^2 S_w zeta^(-2) f_AP, with R_P the planet radius (not the
+            magnetopause radius) and zeta = B_sw / B_planet (surface field).
     """  
     xi = B_sw / B_planet_arr
     f_ap = 1 - (1-(3 * xi**(1/3)/(2+xi)))**(1/2)
-    S_sb = 2 * np.pi * (R_obs/1e2)**2 * (xi**(-2) * f_ap) * geom_f * (B_sw/1e4)**2 * (v_rel/1e2)/mu_0_mks
+    S_sb = 2 * np.pi * (R_planet/1e2)**2 * (xi**(-2) * f_ap) * geom_f * (B_sw/1e4)**2 * (v_rel/1e2)/mu_0_mks
     S_sb = S_sb * 1e7 # in cgs units 
     return S_sb     
                 

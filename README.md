@@ -38,6 +38,32 @@ into radio emission; mdot is the stellar mass-loss rate, in units of the solar
 mass-loss rate). Those plots are much more informative than the ones we used
 to use before.
 
+## Release notes
+
+### v1.1 (2026-12-19): bug fixes
+
+**Predicted flux densities change: results obtained with v1.0 should be recomputed.**
+
+Besides the fixes below, v1.1 includes the developments merged into `main`
+since v1.0 (sirio-paper, 2025-08-29) up to 2026-10-09.
+
+* Planetary magnetic field (default `bfield_average` law): corrected Omega
+  dependence of the Mizutani et al. (1992) law. Fields are stronger for longer
+  orbital periods (x1.6 for Proxima b).
+* Stretch-and-break model: uses the planet radius, as in Strugarek et al. (2022).
+* Free-free absorption: standard radio Gaunt factor (optical depths ~9% smaller).
+* The `B_PL` study runs again, and `B_planet_law = 'bfield_fixed'` uses the
+  right units.
+* Smaller fixes to diagnostic outputs (base coronal density, radial Alfven
+  speed, T_corona format).
+* New tools to compare results between two versions (`tools/`).
+
+Known issue: nominal values are taken at the grid point closest to the nominal
+parameters, so they can differ between studies by up to a factor of 2.
+
+Full details, with the change factors for the reference targets, are in
+[CHANGELOG.md](CHANGELOG.md).
+
 ##  Developers
 
 * Miguel Pérez-Torres

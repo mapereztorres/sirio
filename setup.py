@@ -131,6 +131,7 @@ R_ALFVEN_GUESS = 20.0
 magnetized_pl_arr = [True]
 
 # Default planetary magnetic field
+# bfield_earth is defined in constants.py (in Tesla)
 B_PLANET_DEFAULT = 4.18 #units must be Gauss
 B_PLANET_DEFAULT /= (bfield_earth * Tesla2Gauss)  # convert to Earth units
 
@@ -226,14 +227,14 @@ COMPUTE_BSA = False
 
 ## The standard avlue for OMEGA_MIN for SPI is
 ## taken from the Io-Jupiter interaction.
-OMEGA_JUPITER_IO = 0.16 #sterradians (DAM emission from a single flux tube)
-
-OMEGA_MIN = OMEGA_JUPITER_IO
+## OMEGA_JUPITER_IO = 0.16 sr (DAM emission from a single flux tube) is defined
+## in SPIworkflow/constants.py.
+OMEGA_MIN = OMEGA_JUPITER_IO        # 0.16 sr
 
 # OMEGA_MAX due to star-planet interaction is at most a few times OMEGA_MIN
 # Note: Many papers have wrongly assumed OMEGA_MAX = 1.6 (sterr), which is the 
 # beam solid angle of the whole Jupiter auroral oval. 
-OMEGA_MAX = 3*OMEGA_JUPITER_IO
+OMEGA_MAX = 3*OMEGA_JUPITER_IO      # 0.48 sr
 
 #####################################
 # PLOTTING AND WRITING SETUP

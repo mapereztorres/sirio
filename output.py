@@ -17,7 +17,7 @@ class OutputWriter:
              f.write('#                                 ########\n') 
              f.write('# GENERIC (fixed for all targets) ########\n') 
              f.write('#                                 ########\n') 
-             f.write('T_corona                 = {0:.0e} K\n'.format(T_corona))
+             f.write('T_corona                 = {0:.3e} K\n'.format(T_corona))
              f.write('Stellar wind mass loss rate = {0:.3f} Sun mass loss rate\n'.format(M_star_dot))
              f.write('mean molecular weight    = {0:.2f}\n'.format(mu))
              #f.write('mu_0 [mks units] = {0:.0e}\n \n'.format(mu_0))
