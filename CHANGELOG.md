@@ -16,8 +16,9 @@ No change in any result: screen output, CSV and TXT files are identical to v1.1
   part about 7.5 times faster. Together with the previous change, about 8 times
   faster: once the profile is reused, the wind solver is called only a few times
   per target.
-- New `PLOTS` switch in `setup.py` (default `True`). With `PLOTS = False` no figure
-  is laid out, drawn or saved; all numerical outputs are kept.
+- New `PLOTS` switch in `setup.py`, **default `False`: figures are no longer saved
+  unless `PLOTS = True`**. With `PLOTS = False` no figure is laid out, drawn or
+  saved; all numerical outputs are kept.
 - Overall (all three studies, 11 targets): with plots, a run takes about 70% of
   the v1.1 time (1.5 times faster), since most of the time now goes into the
   figures. Without plots, it takes about 12% of the time with plots (8.5 times

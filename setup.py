@@ -241,7 +241,7 @@ OMEGA_MAX = 3*OMEGA_JUPITER_IO      # 0.48 sr
 #####################################
 # PLOTS = True => save all figures (PDF/PNG). PLOTS = False => do not save figures,
 # which makes a run several times faster; all numerical outputs (screen, CSV, TXT) are kept.
-PLOTS = True
+PLOTS = False   # set to True to save the figures
 #Plot graph for M_A
 PLOT_M_A = False
 ## LINEWIDTH 
