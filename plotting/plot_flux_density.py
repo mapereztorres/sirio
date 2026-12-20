@@ -38,10 +38,15 @@ def super_alfvenic_spans(x, M_A, log_x=False):
         spans.append((left, right))
     return spans
 
-def shade_super_alfvenic(ax, spans):
+def shade_super_alfvenic(ax, spans, x):
+    """Shade each super-Alfvénic region and draw a solid vertical line at every
+    sub/super-Alfvénic boundary (not at the ends of the grid)."""
     for left, right in spans:
         ax.axvspan(left, right, facecolor=SUPER_ALFVENIC_COLOR,
                    alpha=SUPER_ALFVENIC_ALPHA, lw=0, zorder=0.5)
+        for edge in (left, right):
+            if edge not in (x[0], x[-1]):
+                ax.axvline(x=edge, color='indigo', lw=2, zorder=0.6)
 
 def label_super_alfvenic(ax, spans):
     """Write SUPER-ALFVÉNIC in the visible part of each region. Call it after
@@ -330,9 +335,9 @@ if any(ind > 1 for ind in M_A):
     x_superalfv=x[M_A_superalfv_ind]
     # Shade every super-Alfvénic region (there can be more than one)
     superalfv_spans = super_alfvenic_spans(x, M_A, log_x=(ax2.get_xscale() == 'log'))
-    shade_super_alfvenic(ax2, superalfv_spans)
+    shade_super_alfvenic(ax2, superalfv_spans, x)
     if PLOT_M_A == True and STUDY != 'B_PL':
-        shade_super_alfvenic(ax0, superalfv_spans)
+        shade_super_alfvenic(ax0, superalfv_spans, x)
     #print(f'For the study {STUDY}, planet enters a superalfvénic regime at value {STUDY}',x_superalfv)
 
 
