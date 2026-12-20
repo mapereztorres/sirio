@@ -40,6 +40,13 @@ to use before.
 
 ## Release notes
 
+### v1.1.1 (2026-12-20): speed
+
+Same results as v1.1, faster. The numerical part is about 8 times faster, and a
+full run about 1.5 times faster with plots. The new switch `PLOTS = False` in
+`setup.py` skips all figures and makes a run about 8.5 times faster still; all
+numerical outputs (screen, CSV, TXT) are kept.
+
 ### v1.1 (2026-12-19): bug fixes
 
 **Predicted flux densities change: results obtained with v1.0 should be recomputed.**
