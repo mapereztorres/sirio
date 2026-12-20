@@ -139,7 +139,7 @@ B_PLANET_DEFAULT /= (bfield_earth * Tesla2Gauss)  # convert to Earth units
 # Computation of planetary magnetic field 
 # B_planet_law = 'Sano' => Uses Sano's scaling law (Sano 1993)
 # B_planet_law = 'bfield_average' => Uses a geometric average Sano's scaling law (Sano 1993), Busse (1976) and two from Mizatani (1992), for slow and moderate convection regimes.
-# B_planet_law = 'bfield_input' => Uses value provided in target.py
+# B_planet_law = 'bfield_input' => Uses the value of B_pl in target.py, or the column B_pl(G) (in Gauss) of the input table
 # B_pl_law = 'bfield_fixed' => Doesn't use any scaling law. Uses B_PLANET_DEFAULT instead.
 
 B_planet_law = 'bfield_average'
