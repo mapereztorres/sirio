@@ -7,10 +7,17 @@ class OutputWriter:
     
     def write_parameters(self, T_corona, M_star_dot, mu, d, R_star, M_star, P_rot_star, B_star,
         Exoplanet, Rp, Mp, r_orb, P_orb, 
-        loc_pl, M_star_dot_loc, n_base_corona, nu_plasma_corona, gyrofreq,
+        nominal_index, M_star_dot_loc, n_base_corona, nu_plasma_corona, gyrofreq,
         Flux_r_S_min, Flux_r_S_max, rho_sw, n_sw_planet, v_sw_base, Flux_r_S_Z_min,
         Flux_r_S_Z_max, v_sw, v_rel, v_alf, M_A, B_sw,Bplanet_field, Rmp, R_planet_eff,x_larger_rms,x_smaller_rms,STUDY,
         Omega_min, Omega_max,R_planet_eff_normalized,x_superalfv,Flux_r_S_inter_planet,Flux_reconnect_inter_planet,Flux_sb_inter_planet):
+        # Value at the nominal parameters: nominal_index is the index of the nominal
+        # value in the grid of the study (D_ORB, M_DOT or B_PL). Arrays that do not
+        # depend on the swept parameter have a single element.
+        def at_nominal(a):
+            a = np.ravel(a)
+            return a[0] if a.size == 1 else a[nominal_index]
+
 
         with open(self.outfileTXT, 'w') as f:
              f.write('# INPUT PARAMETERS:               ########\n') 
@@ -46,24 +53,24 @@ class OutputWriter:
              f.write('n_base_corona = {0:.3e} cm^-3\n'.format(n_base_corona[M_star_dot_loc][0]))
              f.write('nu_plasma_corona = {0:.2e} MHz\n'.format(nu_plasma_corona[M_star_dot_loc][0]/1e6))
              f.write('ECMI freq (fundamental) = {0:.0f} MHz\n'.format(gyrofreq/1e6))
-             f.write('Flux_ST: ({0:.2e}, {0:.2e}) mJy\n'.format(Flux_r_S_min[loc_pl][0], Flux_r_S_max[loc_pl][0]))
-             #f.write('Flux_Z: ({0:.2e}, {0:.2e}) mJy\n'.format(Flux_r_S_Z_min[loc_pl][0], Flux_r_S_Z_max[loc_pl][0]))
-             f.write('rho_sw at r_orb: {0:.2e} \n'.format(rho_sw[loc_pl][0]))
-             f.write('n_sw_planet at r_orb: {0:.2e} \n'.format(n_sw_planet[loc_pl][0]))
+             f.write('Flux_ST: ({0:.2e}, {0:.2e}) mJy\n'.format(at_nominal(Flux_r_S_min), at_nominal(Flux_r_S_max)))
+             #f.write('Flux_Z: ({0:.2e}, {0:.2e}) mJy\n'.format(at_nominal(Flux_r_S_Z_min), at_nominal(Flux_r_S_Z_max)))
+             f.write('rho_sw at r_orb: {0:.2e} \n'.format(at_nominal(rho_sw)))
+             f.write('n_sw_planet at r_orb: {0:.2e} \n'.format(at_nominal(n_sw_planet)))
              f.write('n_sw_planet at base: {0:.2e} \n'.format(n_sw_planet[0]))
              f.write('v_sw at base of the wind: {0:.2e} \n'.format(v_sw_base))
-             f.write('Flux_Z: ({0:.2e}, {0:.2e}) mJy\n'.format(Flux_r_S_Z_min[loc_pl][0], Flux_r_S_Z_max[loc_pl][0]))
+             f.write('Flux_Z: ({0:.2e}, {0:.2e}) mJy\n'.format(at_nominal(Flux_r_S_Z_min), at_nominal(Flux_r_S_Z_max)))
              f.write('v_sw at the base of the wind: {0:.2e} \n'.format(v_sw_base))
-             f.write('v_sw at r_orb: {0:.2e} \n'.format(v_sw[loc_pl][0]))
-             f.write('v_sw(r_orb)/v_sw_base: {0:.2e} \n'.format(v_sw[loc_pl][0]/v_sw_base))
-             f.write('v_rel at r_orb: {0:.2e} \n'.format(v_rel[loc_pl][0]))
-             f.write('v_alf at r_orb: {0:.2e} \n'.format(v_alf[loc_pl][0]))
-             f.write('M_A at r_orb: {0:.2e} \n'.format(M_A[loc_pl][0]))
-             #f.write('v_rel/v_alf at r_orb: {0:.2e} \n'.format(v_rel[loc_pl][0]/v_alf[loc_pl][0]))
-             f.write('B_sw at r_orb: {0:.2e} \n'.format(B_sw[loc_pl][0]))
+             f.write('v_sw at r_orb: {0:.2e} \n'.format(at_nominal(v_sw)))
+             f.write('v_sw(r_orb)/v_sw_base: {0:.2e} \n'.format(at_nominal(v_sw)/v_sw_base))
+             f.write('v_rel at r_orb: {0:.2e} \n'.format(at_nominal(v_rel)))
+             f.write('v_alf at r_orb: {0:.2e} \n'.format(at_nominal(v_alf)))
+             f.write('M_A at r_orb: {0:.2e} \n'.format(at_nominal(M_A)))
+             #f.write('v_rel/v_alf at r_orb: {0:.2e} \n'.format(at_nominal(v_rel)/at_nominal(v_alf)))
+             f.write('B_sw at r_orb: {0:.2e} \n'.format(at_nominal(B_sw)))
              f.write('Magnetic field of the planet: {0:.2e} \n'.format(Bplanet_field))
-             f.write('Rmp at r_orb: {0:.2e} \n'.format(Rmp[loc_pl][0]/Rp))
-             f.write('R_planet_eff at r_orb: {0:.2e} \n'.format(R_planet_eff[loc_pl][0]/Rp))
+             f.write('Rmp at r_orb: {0:.2e} \n'.format(at_nominal(Rmp)/Rp))
+             f.write('R_planet_eff at r_orb: {0:.2e} \n'.format(at_nominal(R_planet_eff)/Rp))
              #f.write('value of  {0} where there is clear detection:  {1:.2e}\n'.format(STUDY,x_larger_rms))
              f.write('value of '+STUDY+' where there is clear detection: '+x_larger_rms+' \n')
              f.write('value of '+STUDY+' where there is a clear NON-detection: '+x_smaller_rms+' \n')
