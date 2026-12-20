@@ -356,16 +356,15 @@ def v_stellar_wind(d_orb, M_star, T_corona, m_av):
     r_sonic =  G * M_star / (2 * v_sound**2) # Radius of sonic point, in cgs units
 
     D_r = (d_orb/r_sonic)**(-4) * np.exp(4*(1 - r_sonic/d_orb) - 1)
-    v_sw2 = np.zeros(len(d_orb), dtype=complex)
-    v_sw  = np.zeros(len(d_orb))
 
-    for i in range(len(d_orb)):
-        if (d_orb[i]/r_sonic) >= 1.0:
-            v_sw2[i] = -v_sound**2 * lambertw(-D_r[i], k=-1)
-        else: 
-            v_sw2[i] = -v_sound**2 * lambertw(-D_r[i], k=0)
-        # The actual speeed is the real part of v_sw2[i]
-        v_sw[i]  = np.sqrt(v_sw2[i].real)
+    # Branch k=-1 beyond the sonic point, k=0 inside it. Evaluated on the whole array
+    # at once (same values as an element-by-element loop, much faster).
+    supersonic = (d_orb/r_sonic) >= 1.0
+    with np.errstate(all='ignore'):
+        w = np.where(supersonic, lambertw(-D_r, k=-1), lambertw(-D_r, k=0))
+    v_sw2 = -v_sound**2 * w
+    # The actual speed is the real part of v_sw2
+    v_sw  = np.sqrt(v_sw2.real)
 
     return v_sound, r_sonic, v_sw
 

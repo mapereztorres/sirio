@@ -3,6 +3,7 @@
 #https://ar5iv.labs.arxiv.org/html/0803.4507
 from setup import *
 import scipy.integrate as integral
+from functools import lru_cache
 
 import SPIworkflow.SPIutils as spi
 import numpy as np
@@ -19,6 +20,22 @@ def get_gaunt(T,nu):
     """
     g = 9.77 + 1.27 * np.log10(T**1.5 / (Z * nu))
     return g
+
+@lru_cache(maxsize=8)
+def wind_profile(R_ff_in, R_ff_out, NSTEPS_FF, M_star, T_wind, m_av):
+    """
+    Distance grid and stellar wind speed along the line of sight used by ff_absorption.
+    The wind speed does not depend on the mass-loss rate, so it is computed once per
+    target and reused for every value of M_dot (and every field geometry).
+    The arrays are read-only, since they are shared between calls.
+    """
+    #dist_absorption = np.linspace(R_ff_in, R_ff_out, NSTEPS_FF)
+    # Logarithmic spacing is better if R_ff_out >> R_ff_in
+    dist_absorption = np.logspace(np.log10(R_ff_in), np.log10(R_ff_out), NSTEPS_FF)
+    v_sound, r_sonic, v_sw = spi.v_stellar_wind(dist_absorption, M_star, T_wind, m_av)
+    dist_absorption.flags.writeable = False
+    v_sw.flags.writeable = False
+    return dist_absorption, v_sw
 
 def ff_absorption(M_star, nu_ecm, T_wind, m_av, X_p, M_dot, R_ff_in, R_ff_out, NSTEPS_FF):
     '''
@@ -46,11 +63,7 @@ def ff_absorption(M_star, nu_ecm, T_wind, m_av, X_p, M_dot, R_ff_in, R_ff_out, N
     h - Planck constant
     k_B - Boltzmann constant
     '''
-    #dist_absorption = np.linspace(R_ff_in, R_ff_out, NSTEPS_FF)
-    # Logarithmic spacing is better if R_ff_out >> R_ff_in
-    dist_absorption = np.logspace(np.log10(R_ff_in), np.log10(R_ff_out), NSTEPS_FF)
-
-    v_sound, r_sonic, v_sw = spi.v_stellar_wind(dist_absorption, M_star, T_wind, m_av)
+    dist_absorption, v_sw = wind_profile(R_ff_in, R_ff_out, NSTEPS_FF, M_star, T_wind, m_av)
 
     # Computing densities n_p and n_e to estimate kappa_nu
     n_sw = spi.n_wind(M_dot, dist_absorption, v_sw, m_av) 

@@ -2,6 +2,28 @@
 
 Release notes for SIRIO. The summary of each release is in `README.md`.
 
+## v1.1.1 (2026-12-20): speed
+
+No change in any result: screen output, CSV and TXT files are identical to v1.1
+(all three studies, the 11 targets in `tools/reference_targets.csv`).
+
+- `v_stellar_wind` evaluates the Lambert W function on the whole distance array at
+  once instead of point by point. On its own, this makes the numerical part of a
+  run (M_DOT study, without plots) about 4 times faster than in v1.1.
+- `freefree.wind_profile` computes the wind speed along the line of sight once per
+  target; `ff_absorption` reuses it for every mass-loss rate and field geometry
+  (the wind speed does not depend on M_dot). On its own, this makes the numerical
+  part about 7.5 times faster. Together with the previous change, about 8 times
+  faster: once the profile is reused, the wind solver is called only a few times
+  per target.
+- New `PLOTS` switch in `setup.py`, **default `False`: figures are no longer saved
+  unless `PLOTS = True`**. With `PLOTS = False` no figure is laid out, drawn or
+  saved; all numerical outputs are kept.
+- Overall (all three studies, 11 targets): with plots, a run takes about 70% of
+  the v1.1 time (1.5 times faster), since most of the time now goes into the
+  figures. Without plots, it takes about 12% of the time with plots (8.5 times
+  faster), i.e. about 8% of the v1.1 time (13 times faster).
+
 ## v1.1 (2026-12-19): bug fixes
 
 **Predicted flux densities change. Results obtained with v1.0 should be

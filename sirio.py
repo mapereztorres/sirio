@@ -31,6 +31,17 @@ from setup import *
 from SPIworkflow.constants import *
 import SPIworkflow.SPIutils as spi
 import SPIworkflow.freefree as ff
+
+# PLOTS = False (setup.py): figures are still built by the plotting scripts, which also
+# compute values written to the CSV and TXT outputs, but they are never laid out, drawn
+# or saved to disk (those steps take most of the run time and change no values).
+if not PLOTS:
+    def _skip(*args, **kwargs):
+        pass
+    plt.savefig = _skip
+    plt.tight_layout = _skip
+    matplotlib.figure.Figure.savefig = _skip
+    matplotlib.figure.Figure.tight_layout = _skip
 from SPIworkflow.load_data import get_spi_data, create_data_tables, load_target, table_lists
 
 import importlib

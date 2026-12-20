@@ -203,7 +203,8 @@ for tag, suffix, title_text in models:
     pdf_path = os.path.join(outdir, outfile + suffix.replace("_model.csv", "_contours.pdf"))
     png_path = os.path.join(outdir, outfile + suffix.replace("_model.csv", "_contours.png"))
 
-    fig.canvas.draw()
+    if PLOTS:
+        fig.canvas.draw()
     fig.savefig(pdf_path, dpi=300, bbox_inches="tight")
     fig.savefig(png_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
