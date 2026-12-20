@@ -304,25 +304,28 @@ for indi in planet_array:
                 selected_geometry="CLOSED DIPOLAR MAGNETIC FIELD GEOMETRY"
             elif Bfield_geom_arr[ind] == 'pfss':   
                 selected_geometry="HYBRID PFSS - PARKER SPIRAL MAGNETIC FIELD GEOMETRY"
+            # get magnetic field components
+            B_r, B_phi, B_sw, angle_B, theta, geom_f = spi.get_bfield_comps(Bfield_geom_arr[ind], B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel)
+
             # Relative speed between the stellar plasma and the planet.
             # In closed field the plasma corotates with the star and does not flow
             # outwards (Ferraro's isorotation law), so v_rel = |v_orb - Omega_star d|,
-            # purely azimuthal. In open field: radial wind plus orbital motion (the
-            # azimuthal speed of the wind is neglected). The angle angle_v_rel is only
-            # used in open field, since geom_f = 1 in closed field.
+            # purely azimuthal. Corotation is enforced only inside the Alfven radius,
+            # where the field dominates the wind (v_alf > v_sw); beyond it, and in open
+            # field, v_rel = radial wind plus orbital motion (the azimuthal speed of the
+            # wind is neglected). The angle angle_v_rel is only used in open field,
+            # since geom_f = 1 in closed field.
+            v_alf, _, v_alf_r, M_A_radial = spi.get_alfven(rho_sw_planet, B_sw, B_r, v_rel_open, v_sw)
             if Bfield_geom_arr[ind] == 'closed_dipole':
                 closed_field = np.ones(len(d_orb), dtype=bool)
             elif Bfield_geom_arr[ind] == 'pfss':
                 closed_field = d_orb/R_star <= R_SS   # same boundary as in get_bfield_comps
             else:
                 closed_field = np.zeros(len(d_orb), dtype=bool)
-            v_rel = np.where(closed_field, np.abs(v_orb - v_corot), v_rel_open)  # in cm/s
+            corotating = closed_field & (v_alf > v_sw)   # closed field, inside the Alfven radius
+            v_rel = np.where(corotating, np.abs(v_orb - v_corot), v_rel_open)  # in cm/s
+            M_A   = v_rel/v_alf # Alfven Mach number
 
-            # get magnetic field components
-            B_r, B_phi, B_sw, angle_B, theta, geom_f = spi.get_bfield_comps(Bfield_geom_arr[ind], B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel)
-            
-            # Compute Alfvén parameters in the stellar wind at a distance d_orb 
-            v_alf, M_A, v_alf_r, M_A_radial = spi.get_alfven(rho_sw_planet, B_sw, B_r, v_rel, v_sw)
             # defines whether planet is unmagnetized (magnetized_pl_arr[ind1] = 0), or magnetized (magnetized_pl_arr[ind1] = 1)
             if magnetized_pl_arr[ind1]: # magnetized planet
                 planet_magnetized='MAGNETIZED PLANET'
