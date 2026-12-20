@@ -2,6 +2,34 @@
 
 Release notes for SIRIO. The summary of each release is in `README.md`.
 
+## v1.2 (2026-12-20): input options and figures
+
+No change in any numerical result: screen output, CSV and TXT files are identical
+to v1.1.1 (all three studies, the 11 targets in `tools/reference_targets.csv`).
+Brings into `main` the useful parts of the `develop` branch (Luis Peña-Moñino,
+October 2026), reviewed and adapted.
+
+- `B_planet_law = 'bfield_input'` reads the planetary field, in Gauss, from a
+  `B_pl(G)` column of the input table (with `INPUT_TABLE = True`), or from `B_pl`
+  in `target.py`. A missing column or an empty or invalid value stops the run with
+  an error that names the target.
+- Target selection: `D_STAR_RANGE` (pc), `P_ORB_RANGE` (days) and `B_STAR_RANGE`
+  (G) in `setup.py`, as `(min, max)`. `None` means no limit and limits are
+  inclusive; the default selects every target. With a limit set, a target with an
+  empty value in that column is left out. A summary of the targets kept and left
+  out, with the reason, is printed. `get_spi_data` now reads a single table format
+  (the other input files no longer exist).
+- Flux density figures: super-Alfvénic regions (M_A > 1) are shaded in purple,
+  with a line at each sub/super-Alfvénic boundary and a "SUPER-ALFVÉNIC" label.
+  They replace the black hatched band.
+- New figure, saved with `PLOTS = True` in `OUTPUT/<target>/S_poynting/`: the power
+  dissipated by the Alfvén wing, reconnection and stretch-and-break models, in W.
+  The y-axis adapts to the curves.
+- With `PLOT_M_A = True`, the M_A panel uses the x range of the flux panel, so
+  both panels are aligned.
+- Settings special-cased by target name for the paper figures (YZ Cet b,
+  Proxima b kavanagh) are removed; tag `v1.0` reproduces those figures.
+
 ## v1.1.1 (2026-12-20): speed
 
 No change in any result: screen output, CSV and TXT files are identical to v1.1
