@@ -368,6 +368,11 @@ if freefree == True:
     outfile = outfile + '_freefree'
 
 
+# The M_A panel uses the same x range as the flux panel (it is never set
+# otherwise, so lines outside the range widened it and the panels did not align)
+if PLOT_M_A == True and STUDY != 'B_PL':
+    ax0.set_xlim(ax2.get_xlim())
+
 # Label the super-Alfvénic regions now that the x-limits are final
 label_super_alfvenic(ax2, superalfv_spans)
 
