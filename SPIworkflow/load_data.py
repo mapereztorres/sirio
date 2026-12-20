@@ -89,6 +89,10 @@ def get_spi_data(infile_data='./INPUT/table.csv', out_latex=True, outfile='latex
         "radius_planet(r_earth)", "mass_planet(m_earth)",
         "p_orb(days)", "a(au)","T_corona(MK)","mdot(mdot_sun)","eccentricity"]].copy()
 
+    # Total surface field of the star (optional column; see setup.py)
+    if 'bfield_surface(gauss)' in df.columns:
+        df2['bfield_surface(gauss)'] = df['bfield_surface(gauss)']
+
     # Planetary magnetic field given in the table (B_planet_law = 'bfield_input')
     if B_planet_law == 'bfield_input':
         if 'B_pl(G)' not in df.columns:

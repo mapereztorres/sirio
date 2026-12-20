@@ -141,22 +141,21 @@ for indi in planet_array:
         print(f'RUNNING SIRIO FOR EXOPLANET {planet_array[indi]}: {Exoplanet}\n')
     else: 
         print(f'RUNNING SIRIO FOR EXOPLANET {Exoplanet}\n')
-    # Fill B_star column if empty. Uses original units from table
-    # B_star - stellar magnetic field at the equator, in Gauss
-    if pd.isna(B_star):
-         B_star= spi.B_starmass(star_mass=data['mass_star(m_sun)'][indi],Prot=data['p_rot(days)'][indi])
-         data['bfield_star(gauss)'][indi]=B_star
-         # Eventually include uncertainties in B _star
-         data['e_bfield_star'][indi]='TBD'
+    # Stellar fields: B_star (large scale: extrapolation, wind confinement) and
+    # B_surface (total surface field: ECM frequency and bandwidth); see setup.py
+    if INPUT_TABLE == True:
+        B_surface_in = data['bfield_surface(gauss)'][indi] if 'bfield_surface(gauss)' in data.columns else None
+    else:
+        B_surface_in = imported_parameters.__dict__.get('B_surface', None)
+    B_star, B_surface, field_notes = spi.get_stellar_fields(B_star, B_surface_in, M_star/M_sun, P_rot_star/day)
+    for note in field_notes:
+        print('NOTE: ' + note)
+    print(f'B_star (large scale) = {B_star:.1f} G, B_surface (total) = {B_surface:.0f} G')
     Exoplanet=Exoplanet.replace("'s","")
     starname=starname.replace("'s","")
 
-    B_star_copy=np.copy(B_star)
-    B_spi = B_star * (R_SPI)**-3                        # Magnetic field where the SPI emission takes place (R_SPI)  
-    B_star=np.copy(B_star_copy)
-    altitude = (B_star/B_spi)**(1/3)
-    #nu_ecm = 2.8e6 * B_star # cyclotron freq, in Hz
-    print('Aquí: '); print(type(R_SPI))
+    B_spi = B_surface * (R_SPI)**-3                     # Magnetic field where the SPI emission takes place (R_SPI)  
+    altitude = (B_surface/B_spi)**(1/3)
     # cyclotron (= ECM) frequency, and ECM bandwith, in Hz
     nu_ecm = e * B_spi/(2*np.pi * m_e * c) 
     Delta_nu_cycl = nu_ecm 

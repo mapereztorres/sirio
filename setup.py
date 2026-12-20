@@ -55,6 +55,24 @@ B_PL_MAX = 4
 # Distance (from the centre of the star) where SPI emission takes place (in units of R_star)
 R_SPI = 1.00
 
+#####################################
+# STELLAR MAGNETIC FIELD
+#####################################
+# Two fields are used (input table columns, or variables in target.py):
+#   bfield_star(gauss)   / B_star    : large-scale (dipolar) field at the stellar equator,
+#                                      e.g. from ZDI. Used to extrapolate the field to the
+#                                      orbit and for the wind confinement (Alfven radius).
+#   bfield_surface(gauss) / B_surface: total surface field, e.g. from Zeeman broadening.
+#                                      Sets the ECM frequency and bandwidth.
+# A missing B_surface is estimated from mass and rotation (Wright+18, Reiners+22); a missing
+# B_star is F_LS * B_surface. Tables without a bfield_surface column use bfield_star for both.
+# Large-scale fraction F_LS = <|B_V|>_ZDI / <B>_Zeeman, by internal structure
+F_LS_FULLY_CONVECTIVE  = 0.15   # M_star <= M_FULLY_CONVECTIVE
+F_LS_PARTLY_CONVECTIVE = 0.04   # M dwarfs with M_FULLY_CONVECTIVE < M_star <= M_M_DWARF_MAX
+F_LS_FGK               = 0.02   # M_star > M_M_DWARF_MAX
+M_FULLY_CONVECTIVE = 0.35       # in M_sun
+M_M_DWARF_MAX      = 0.6        # in M_sun
+
 ####################################################
 # Stellar wind FREE ABSORPTION of SPI radio emission
 ####################################################
