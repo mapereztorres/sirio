@@ -40,6 +40,19 @@ to use before.
 
 ## Release notes
 
+### v1.2 (2026-12-20): input options and figures
+
+Same numerical results as v1.1.1. New options and clearer figures, several of
+them contributed by Luis Peña-Moñino.
+
+* Planetary magnetic field from the input table: with
+  `B_planet_law = 'bfield_input'`, the value is read from a `B_pl(G)` column.
+* Target selection: `D_STAR_RANGE`, `P_ORB_RANGE` and `B_STAR_RANGE` in
+  `setup.py` (default: all targets). The targets left out are listed.
+* Super-Alfvénic regions are shaded and labelled in the flux density figures.
+* New figure with the power dissipated by each model (`S_poynting/`).
+* Small figure fixes (see `CHANGELOG.md`).
+
 ### v1.1.1 (2026-12-20): speed
 
 Same results as v1.1, faster. **Figures are now off by default: set
