@@ -266,6 +266,16 @@ YLIMHIGH  = 1e2
 #COLOR MAP
 fill_below = True  # Set to False to fill above
 
+#####################################
+# TARGET SELECTION (INPUT_TABLE = True)
+#####################################
+# Only the targets within these ranges are computed. None = no limit; limits are
+# inclusive. With a limit set, targets with an empty value in that column are left out.
+# A summary of the targets kept and left out is printed at the start of the run.
+D_STAR_RANGE = (None, None)   # distance to the star, in pc
+P_ORB_RANGE  = (None, None)   # orbital period, in days
+B_STAR_RANGE = (None, None)   # stellar magnetic field, in Gauss
+
 
 ### WELCOME TO SIRIO
 print(f'\n\n\n\n')

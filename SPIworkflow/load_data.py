@@ -6,19 +6,64 @@ from setup import *
 from SPIworkflow.constants import *
 
 
-def get_spi_data(infile_data='./INPUT/SPI-targets.csv',
-        out_latex=True, outfile='latex_table.tex', 
-        distance_min = 0.1, distance_max=1000.0, 
-        p_orb_min=0.1, p_orb_max=1000.0, 
-        bfield_min=10., bfield_max=10000., 
-        dec_min = -90.0, dec_max=90.): 
+# Columns of the input table that can be used to select targets: (label, unit)
+FILTER_COLUMNS = {'d_star(pc)': ('d_star', 'pc'),
+                  'p_orb(days)': ('P_orb', 'd'),
+                  'bfield_star(gauss)': ('B_star', 'G')}
+
+def filter_data(data, ranges):
     """
-    Read in the input data to estimate radio emission from SPI
+    Select the targets whose values lie within the given ranges.
 
     Returns
     -------
     data : pandas.Dataframe
-        The SPI useful data, after having applied different masks
+        The selected targets (same index as the input)
+
+    Parameters
+    ----------
+    data : pandas.Dataframe
+        Input table
+    ranges : dict
+        {column: (min, max)}, with the columns in FILTER_COLUMNS. A limit set to
+        None is not applied; limits are inclusive. If a limit is set on a column,
+        targets with an empty value in that column are left out.
+
+    A summary of the targets read, kept and left out (with the reason) is printed.
+    """
+    keep = pd.Series(True, index=data.index)
+    reasons = {idx: [] for idx in data.index}
+    for col, (vmin, vmax) in ranges.items():
+        if vmin is None and vmax is None:
+            continue
+        label, unit = FILTER_COLUMNS[col]
+        values = pd.to_numeric(data[col], errors='coerce')
+        for idx, v in values.items():
+            if np.isnan(v):
+                reasons[idx].append(f'{label} not given')
+            elif vmin is not None and v < vmin:
+                reasons[idx].append(f'{label} = {v:g} {unit} < {vmin:g} {unit}')
+            elif vmax is not None and v > vmax:
+                reasons[idx].append(f'{label} = {v:g} {unit} > {vmax:g} {unit}')
+        keep &= pd.Series({idx: not reasons[idx] for idx in data.index})
+
+    n_out = int((~keep).sum())
+    if any(vmin is not None or vmax is not None for vmin, vmax in ranges.values()):
+        print(f'Target selection: {len(data)} targets read, {len(data) - n_out} kept, {n_out} left out')
+        for idx in data.index[~keep]:
+            print(f"    {data.loc[idx, 'planet_name']}: {'; '.join(reasons[idx])}")
+    return data[keep]
+
+
+def get_spi_data(infile_data='./INPUT/table.csv', out_latex=True, outfile='latex_table.tex'):
+    """
+    Read in the input table of targets and select them (D_STAR_RANGE,
+    P_ORB_RANGE and B_STAR_RANGE in setup.py)
+
+    Returns
+    -------
+    data : pandas.Dataframe
+        The selected targets
 
     latex_table.tex: Latex table 
         Latex table of the data pandas.Dataframe (optional)
@@ -33,100 +78,30 @@ def get_spi_data(infile_data='./INPUT/SPI-targets.csv',
 
     outfile   : string (optional)
         Name of the output latex table
-
-    distance_min, distance_max : float (optional)
-        Distance cuts (min and max), in pc
-
-    p_orb_min, p_orb_max : float (optional)
-        Orbital period cuts, in days
-
-    bfield_min, bfield_max : float (optional)
-        Magnetic field cuts, in Gauss
-
-    dec_min, dec_max : float (optional)
-        Declination cuts, in degrees
     """
-    #df=df.rename(columns={"star_radius(R_Sun)": "radius_star(r_sun)", "Planet_radius(R_Earth)": "radius_planet(r_earth)"
-    #                  , "P_orb(days)": "p_orb(days)", "M_star": "mass_star(m_sun)"
-    #                   , "semi_major_axis(AU)": "a(au)", "RA(deg)": "ra(deg)"
-    #                   , "DEC(deg)": "dec(deg)", "Planet_mass(M_Earth)": "mass_planet(m_earth)"
-    #                   , "starname": "star_name", "P_rot(days)": "p_rot(days)"
-    #                   , "<B>": "bfield_star(gauss)", "sptype": "SP_TYPE"
-    #                   , "distance(pc)": "d_star(pc)"
-    #                  })
-
     # Read in data file using pandas
     df = pd.read_csv(infile_data)
     if 'radius_planet(r_earth)' not in df:
         df['radius_planet(r_earth)']=''
-    # Create new pandas.Dataframe with a subset of rows (easy to display in,
-    # e.g., jupyter notebook.
     print('infile_data: ', infile_data)
-    if infile_data =='./INPUT/SPI-sources_planets_MASTER.csv':
-        df2 = df[["star_name", "SP_TYPE", "d_star(pc)", "mass_star(m_sun)",
-            "radius_star(r_sun)", "p_rot(days)", "bfield_star(gauss)",
-            "planet_name", "p_orb(days)", "a(au)", "radius_planet(r_earth)",
-            "mass_planet(m_earth)","ra(hms)","dec(dms)", "ra(deg)", "dec(deg)"]]
-
-    elif infile_data =='./INPUT/my-SPI-sources.csv':
-        df2 = df[["planet_name", "star_name", 
-            "ra(hms)","dec(dms)", "ra(deg)", "dec(deg)", 
-            "d_star(pc)", "radius_star(r_sun)", "mass_star(m_sun)", "p_rot(days)", "bfield_star(gauss)",
-            "radius_planet(r_earth)", "mass_planet(m_earth)", "p_orb(days)", "a(au)" ]]
-    elif infile_data =='./INPUT/SPI-targets.csv' or infile_data =='./INPUT/SPI-NO-planets.csv': 
-        df2 = df[["planet_name", "star_name",  
-            "d_star(pc)", "radius_star(r_sun)", "mass_star(m_sun)", "p_rot(days)", "bfield_star(gauss)", 
-            "e_bfield_star", "radius_planet(r_earth)", "mass_planet(m_earth)",
-            "mass_sini", "p_orb(days)", "a(au)" ,"eccentricity"]]
-    else:
-        df2 = df[["planet_name", "star_name",  
-            "d_star(pc)", "radius_star(r_sun)", "mass_star(m_sun)", "p_rot(days)", "bfield_star(gauss)", 
-            "radius_planet(r_earth)", "mass_planet(m_earth)",
-            "p_orb(days)", "a(au)","T_corona(MK)","mdot(mdot_sun)","eccentricity"]]
-    #
-    #df2.to_csv(r'./INPUT/SPI-sources.csv', index=True, header=True)
-
-    # Define masks
-    #
-    #mask_Rpl = df2['radius_planet(r_earth)'] < 1.5
-    #p_rot_mask = df2['p_rot(days)'] < 200.0
-    distance_mask_min =  df2['d_star(pc)'] > distance_min
-    distance_mask_max =  df2['d_star(pc)'] < distance_max 
-    p_orb_mask_min = df2['p_orb(days)'] > p_orb_min
-    p_orb_mask_max = df2['p_orb(days)'] < p_orb_max
-    bfield_mask_min = df2['bfield_star(gauss)'] > bfield_min
-    bfield_mask_max = df2['bfield_star(gauss)'] < bfield_max
-    #
-    #MPT@20230116 -  The masks in declination give a TypeError when reading
-    # './INPUT/SPI-sources.csv' 
-    # (but not when reading the file './INPUT/SPI-sources_planets_MASTER.csv'    
-    # TypeError: '>' not supported between instances of 'str' and 'float'
-    # Needs to be understood and fixed.
-    # It may have to do with "NaN" values, which may conflict
-    #
-    #declination_mask_min = df2['dec(deg)'] > dec_min
-    #declination_mask_max = df2['dec(deg)'] < dec_max
-
-    # Apply masks
-    #data = df2[distance_mask_min & distance_mask_max & p_orb_mask_min &
-    #        p_orb_mask_max & bfield_mask_min & bfield_mask_max &
-    #        declination_mask_min & declination_mask_max]
-    data = df2.copy()#[distance_mask_min & distance_mask_max & p_orb_mask_min &
-    #        p_orb_mask_max & bfield_mask_min & bfield_mask_max]
-
-
-    # Create column with cyclotron freq, in GHz
-    # It gives a SetWarningCopy message, but it's seems to work fine.
-    #
-    #data['freq_cycl(ghz)'] = data.loc[:,('bfield_star(gauss)')]*2.8e-3
-    #data['freq_cycl(ghz)'] = data['bfield_star(gauss)']*2.8e-3
-    data['freq_cycl(ghz)'] = data['bfield_star(gauss)']*2.8e-3
+    df2 = df[["planet_name", "star_name",  
+        "d_star(pc)", "radius_star(r_sun)", "mass_star(m_sun)", "p_rot(days)", "bfield_star(gauss)", 
+        "radius_planet(r_earth)", "mass_planet(m_earth)",
+        "p_orb(days)", "a(au)","T_corona(MK)","mdot(mdot_sun)","eccentricity"]].copy()
 
     # Planetary magnetic field given in the table (B_planet_law = 'bfield_input')
     if B_planet_law == 'bfield_input':
         if 'B_pl(G)' not in df.columns:
             raise ValueError("B_planet_law = 'bfield_input' requires a 'B_pl(G)' column in the input table.")
-        data['B_pl(G)'] = df['B_pl(G)']
+        df2['B_pl(G)'] = df['B_pl(G)']
+
+    # Select targets
+    data = filter_data(df2, {'d_star(pc)': D_STAR_RANGE,
+                             'p_orb(days)': P_ORB_RANGE,
+                             'bfield_star(gauss)': B_STAR_RANGE}).copy()
+
+    # Create column with cyclotron freq, in GHz
+    data['freq_cycl(ghz)'] = data['bfield_star(gauss)']*2.8e-3
 
     data.reset_index(inplace=True)
 
