@@ -343,19 +343,8 @@ if any(ind > 1 for ind in M_A):
 
 
 
-if Exoplanet=='YZCet b Model A' or Exoplanet=='YZCet b Model B':
-    if (STUDY == 'M_DOT') :
-        ax2.axvline(x = 0.25, ls='--', color='k', lw=2)
-        ax2.axvline(x = 5, ls='--', color='k', lw=2)
-    if (STUDY == 'B_PL') :
-        ax2.text(1.2,3e-3,'Model '+Exoplanet[-1])
-        ax2.set_xlim([0,4])
-
 secax = ax2.secondary_yaxis('right', functions=(spi.identity,spi.identity))
 
-
-if Exoplanet=='Proxima b kavanagh'and STUDY=='D_ORB':
-    ax2.set_xlim([1,140])
 
 
 common_string = "{:.1f}".format(B_star) + "G" + "-Bplanet" +'['+"{:.3f}".format(Bplanet_field)+']' + "G" + '-'+"{:.1e}".format(BETA_EFF_MIN)+'-'+"{:.1e}".format(BETA_EFF_MAX)+'-'+'T_corona'+str(T_corona/1e6)+'MK'+'SPI_at_'+str(R_ff_in/R_star)+'R_star'             
