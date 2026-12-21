@@ -66,13 +66,14 @@ R_SPI = 1.00
 #                                      Sets the ECM frequency and bandwidth.
 # A missing B_surface is estimated from mass and rotation (Wright+18, Reiners+22); a missing
 # B_star is F_LS * B_surface. Tables without a bfield_surface column use bfield_star for both.
-# Large-scale fraction F_LS = <|B_V|>_ZDI / <B>_Zeeman, by internal structure
-# (linear in mass between the two M-dwarf values, for partly convective M dwarfs)
-F_LS_FULLY_CONVECTIVE  = 0.15   # M_star <= M_FULLY_CONVECTIVE
-F_LS_PARTLY_CONVECTIVE = 0.04   # at M_star = M_M_DWARF_MAX
-F_LS_FGK               = 0.02   # M_star > M_M_DWARF_MAX
-M_FULLY_CONVECTIVE = 0.35       # in M_sun
-M_M_DWARF_MAX      = 0.6        # in M_sun
+# Large-scale fraction F_LS = <|B_V|>_ZDI / <B>_Zeeman as a function of stellar mass:
+# interpolated linearly in log10(F_LS) between these points, constant outside them.
+#   0.35 Msun, 0.15 : fully convective M dwarfs (dipolar branch; Reiners & Basri 2009)
+#   0.436 Msun, 0.078: GJ 896 A (EQ Peg A), ZDI 282 G / Zeeman 3600 G
+#   0.6 Msun, 0.04  : early M dwarfs
+#   0.8 Msun, 0.02  : FGK stars
+F_LS_MASS   = [0.35, 0.436, 0.60, 0.80]   # in M_sun, increasing
+F_LS_VALUES = [0.15, 0.078, 0.04, 0.02]
 
 ####################################################
 # Stellar wind FREE ABSORPTION of SPI radio emission

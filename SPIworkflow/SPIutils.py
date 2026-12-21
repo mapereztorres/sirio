@@ -699,18 +699,12 @@ def B_starmass(star_mass,Prot):
 
 def large_scale_fraction(star_mass):
     """Fraction of the total (Zeeman) surface field that is large scale (ZDI),
-    F_LS = <|B_V|>_ZDI / <B>_Zeeman, by internal structure (values in setup.py):
-    F_LS_FULLY_CONVECTIVE up to M_FULLY_CONVECTIVE, then linear in mass down to
-    F_LS_PARTLY_CONVECTIVE at M_M_DWARF_MAX, and F_LS_FGK above.
+    F_LS = <|B_V|>_ZDI / <B>_Zeeman, interpolated linearly in log10(F_LS) between the
+    points (F_LS_MASS, F_LS_VALUES) of setup.py, and constant outside them.
 
     INPUT : star_mass - stellar mass, in solar units
     """
-    if star_mass <= M_FULLY_CONVECTIVE:
-        return F_LS_FULLY_CONVECTIVE
-    if star_mass <= M_M_DWARF_MAX:
-        return float(np.interp(star_mass, [M_FULLY_CONVECTIVE, M_M_DWARF_MAX],
-                               [F_LS_FULLY_CONVECTIVE, F_LS_PARTLY_CONVECTIVE]))
-    return F_LS_FGK
+    return float(10**np.interp(star_mass, F_LS_MASS, np.log10(F_LS_VALUES)))
 
 
 def get_stellar_fields(B_star, B_surface, star_mass, Prot):
