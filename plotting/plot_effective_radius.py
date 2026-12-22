@@ -22,7 +22,7 @@ ax.set_xlim(left=0)
 
 ax.axvline(x = xnom, ls='--', color='k', lw=2)
 
-if Bfield_geom_arr[ind] == 'pfss':
+if Bfield_geom_arr[ind] == 'pfss' and STUDY == 'D_ORB':
     ax.axvline(R_SS, color='grey', alpha=0.9, linestyle='-', lw=3)
     ax.text(R_SS*0.8, 0.1, rf'$R_{{SS}}$', fontsize=18, alpha=1,bbox=dict(facecolor='white', edgecolor='none', boxstyle='round,pad=0.2'))
 black_patch = mpatches.Patch(color='black', label='$R_{eff}$')

@@ -43,6 +43,8 @@ if not PLOTS:
     matplotlib.figure.Figure.tight_layout = _skip
 from SPIworkflow.load_data import get_spi_data, create_data_tables, load_target, table_lists
 
+R_SS_SETUP = R_SS   # 'alfven' or a fixed value; R_SS is then set for each target
+
 import importlib
 
 # Create output directory for the results 
@@ -238,6 +240,18 @@ for indi in planet_array:
     # Terminal speed of the isothermal stellar wind, in cm/s
     v_sw_terminal = spi.get_v_sw_terminal(R_star, M_star, T_corona, m_av)
     
+    # Source-surface radius of the pfss geometry, in units of R_star (see setup.py):
+    # a float in the D_ORB and B_PL studies, one value per mass-loss rate in M_DOT
+    if R_SS_SETUP == 'alfven':
+        R_SS = spi.get_R_SS_alfven(B_star, R_star, M_star, T_corona, m_av, M_star_dot_arr)
+        if STUDY != 'M_DOT':
+            R_SS = float(R_SS[0])
+            print(f'R_SS (v_A = v_sw) = {R_SS:.1f} R_star')
+        else:
+            print(f'R_SS (v_A = v_sw) = {R_SS.min():.1f} - {R_SS.max():.1f} R_star over the M_dot range')
+    else:
+        R_SS = float(R_SS_SETUP)
+
     # Magnetic confinement parameter at the stellar equator
     eta_star = spi.get_eta_star(B_star, R_star, M_star_dot_arr, v_sw_terminal)
     '''
@@ -304,7 +318,7 @@ for indi in planet_array:
             elif Bfield_geom_arr[ind] == 'pfss':   
                 selected_geometry="HYBRID PFSS - PARKER SPIRAL MAGNETIC FIELD GEOMETRY"
             # get magnetic field components
-            B_r, B_phi, B_sw, angle_B, theta, geom_f = spi.get_bfield_comps(Bfield_geom_arr[ind], B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel)
+            B_r, B_phi, B_sw, angle_B, theta, geom_f = spi.get_bfield_comps(Bfield_geom_arr[ind], B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel, R_SS)
 
             # Relative speed between the stellar plasma and the planet.
             # In closed field the plasma corotates with the star and does not flow

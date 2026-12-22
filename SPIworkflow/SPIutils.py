@@ -38,7 +38,7 @@ def get_velocity_comps(M_star, d_orb, P_rot_star):
 
     return v_orb, v_corot, Omega_star
  
-def get_bfield_comps(Bfield_geom, B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel):
+def get_bfield_comps(Bfield_geom, B_star, d_orb, R_star, v_corot, v_sw, angle_v_rel, R_SS):
     """
     Computes the radial and azimuthal components of the stellar wind magnetic field for
     three different geometries: 
@@ -58,11 +58,9 @@ def get_bfield_comps(Bfield_geom, B_star, d_orb, R_star, v_corot, v_sw, angle_v_
         v_sw        (array) : stellar wind speed, in cm/s
         angle_v_rel (array) : Angle of the relative velocity of the planet wrt the
                               stellar wind velocity (radians)
-        R_alfven    (array) : Alfvén radius, in units of stellar radii
+        R_SS        (float or array) : source-surface radius of the pfss geometry, in units
+                              of stellar radii (an array in the M_DOT study)
     """
-
-    
-    #R_SS = R_T = R_alfven
     R_T = R_SS
     Delta_R_norm = DELTA_R / R_star
 
@@ -406,6 +404,37 @@ def get_v_sw_terminal(R_star, M_star, T_corona, m_av):
     v_sw_terminal  = np.sqrt(v_sw_terminal2.real)
 
     return v_sw_terminal
+
+
+def get_R_SS_alfven(B_star, R_star, M_star, T_corona, m_av, M_star_dot_arr, x_max=1000.):
+    """Source-surface radius where the Alfven speed of the stellar dipole equals the
+    speed of the isothermal wind, v_A = v_sw (the Alfven radius of the wind in a dipole).
+
+    OUTPUT: R_SS - in units of R_star, one value per mass-loss rate (array)
+    INPUT : B_star         - large-scale (dipolar) field at the stellar equator, in Gauss
+            R_star, M_star - stellar radius (cm) and mass (g)
+            T_corona       - coronal temperature, in K
+            m_av           - average particle mass of the wind, in g
+            M_star_dot_arr - mass-loss rates, in units of the solar one (array)
+            x_max          - largest radius considered, in units of R_star
+
+    The dipole uses the same geometry (DIPOLE_TILT, POLAR_ANGLE, AZIMUTH) as
+    get_bfield_comps. v_A/v_sw falls monotonically with distance and scales as
+    M_dot^(-1/2), so it is computed once for M_dot = 1 and inverted for each M_dot.
+    The relativistic correction of v_A is negligible at these speeds. If the field
+    never dominates the wind, R_SS = 1; if it dominates up to x_max, R_SS = x_max.
+    """
+    geom = np.sqrt((2 * (np.cos(DIPOLE_TILT) * np.cos(POLAR_ANGLE) + np.sin(DIPOLE_TILT) * np.sin(POLAR_ANGLE) * np.cos(AZIMUTH)))**2
+                   + (np.cos(DIPOLE_TILT) * np.sin(POLAR_ANGLE) - np.sin(DIPOLE_TILT) * np.cos(POLAR_ANGLE) * np.cos(AZIMUTH))**2
+                   + (np.sin(DIPOLE_TILT) * np.sin(AZIMUTH))**2)
+    x = np.geomspace(1.0, x_max, 4000)
+    d = x * R_star
+    _, _, v_sw = v_stellar_wind(d, M_star, T_corona, m_av)
+    rho_1 = n_wind(1.0, d, v_sw, m_av) * m_av          # wind density for M_dot = 1
+    ratio_1 = B_star * geom * x**-3 / np.sqrt(4 * np.pi * rho_1) / v_sw   # v_A / v_sw for M_dot = 1
+    target = np.sqrt(np.atleast_1d(M_star_dot_arr).astype(float))       # v_A / v_sw = 1  <=>  ratio_1 = sqrt(M_dot)
+    R_SS = np.interp(np.log(target), np.log(ratio_1[::-1]), x[::-1], left=x_max, right=1.0)
+    return R_SS
 
 
 def get_eta_star(B_star, R_star, M_star_dot_arr, v_sw_terminal):

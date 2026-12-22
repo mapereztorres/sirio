@@ -128,10 +128,12 @@ TOLERANCE = 1e-2
 #R_T = 10.0 # * np.sin(POLAR_ANGLE)**2 
 DELTA_R = 0.05 * R_sun
 
-# Potential source surface radius (PFSS), in units of R_star
-# R__SS is defined as below, due to the boundary conditions imposed on the components of
-# the closed magnetic field geometry (see, e.g., Eqns. 5 and 6 in Jardine+2002, MNRAS)
-R_SS = 4.5
+# Source-surface radius of the pfss geometry (closed dipole inside, Parker spiral outside):
+#   R_SS = 'alfven' => where the Alfven speed of the (large-scale) dipole equals the wind speed,
+#                      computed for each target and mass-loss rate. Same criterion as the
+#                      corotation limit of the relative velocity.
+#   R_SS = 4.5      => a fixed value, in units of R_star (as in earlier versions)
+R_SS = 'alfven'
 
 
 
