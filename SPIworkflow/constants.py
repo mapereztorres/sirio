@@ -43,7 +43,10 @@ Gauss2Tesla = 1e-4 # 1 Gauss, in Teslas
 # Specific constants for SPI.py
 ###############################
 
-bfield_earth = 50e-6             # Earth surface magnetic field at the pole, in Tesla
+bfield_earth = 50e-6             # Reference Earth surface field, in Tesla: planetary fields from the scaling
+                                 # laws are in these units and used as polar fields. Earth's dipole has
+                                 # ~30 microT at the equator and ~60 microT at the pole; 50 microT is kept
+                                 # for comparison with other works.
 r_core_earth = 3.486e6           # Earth outer core radius, in [meters], from Sano 1993
 rho_core_earth = 1.0e4           # Outer core density of Earth, in kg * m^(-3)
 
