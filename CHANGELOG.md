@@ -99,7 +99,7 @@ Changes that do not modify the predicted fluxes:
 
 Known issue: the nominal values reported for each target (e.g. in the
 comparison of all targets) are taken at the grid point closest to the nominal
-parameters. In the `M_DOT` study the grid starts at `M_DOT_MIN`, and in the
+parameters.  In the `M_DOT` study the grid starts at `M_DOT_MIN`, and in the
 `B_PL` study the grid is linear with a step of about 0.05 G, so the nominal
 flux can differ between studies by up to a factor of 2 for weak planetary
 fields or mass-loss rates below `M_DOT_MIN`.
