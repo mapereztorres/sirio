@@ -2,6 +2,53 @@
 
 Release notes for SIRIO. The summary of each release is in `README.md`.
 
+## v1.5 (2026-12-31): stellar fields
+
+**Predicted flux densities change, for most targets by factors of 3-30 (up or down):
+results obtained with v1.2 should be recomputed.** The physics is that of v1.2. The
+changes come from the use of two stellar fields and from the revised fields of the
+reference table. `docs/version-comparison.md` gives the nominal values of every
+reference target in v1.2 and v1.5.
+
+- Two stellar fields:
+  - `bfield_star(gauss)` / `B_star` is the large-scale dipole at the equator (e.g.
+    ZDI); it is extrapolated to the orbit.
+  - The new optional `bfield_surface(gauss)` / `B_surface` is the total surface field
+    (e.g. Zeeman broadening); it sets the maximum ECM frequency and the bandwidth.
+  - A missing `B_surface` is estimated from mass and rotation (Wright et al. 2018;
+    Reiners et al. 2022).
+  - A missing `B_star` is `F_LS * B_surface`, with `F_LS` interpolated in mass through
+    `F_LS_MASS`, `F_LS_VALUES` in `setup.py` (0.15 for fully convective M dwarfs, 0.02
+    for FGK stars). Notes are printed whenever a field is estimated.
+  - Tables without a `bfield_surface` column use `bfield_star` for both, as in v1.2.
+- Reference table: coherent large-scale and surface fields for every target, from ZDI
+  maps and Zeeman measurements (the sources are in the commit messages):
+
+  | Target | Large-scale field | Surface field | Sources |
+  |---|---|---|---|
+  | Proxima | 68 G | 600 G | Klein et al. 2021; Reiners & Basri 2008 |
+  | GJ 896 A | 310 G | 3600 G | Morin et al. 2008; Shulyak et al. 2017 |
+  | HD 189733 | 6 G | estimated | Fares et al. 2017 |
+  | YZ Cet | 136 G | 2200 G | Pineda et al. 2025; Moutou et al. 2017 |
+  | Trappist-1 | estimated | 600 G | Reiners & Basri 2010 |
+  | GJ 1151 | 28 G | estimated | Lehmann et al. 2024 |
+
+  The Trappist-1 b row with 8 M_dot_sun of unknown origin is now "Trappist-1 b
+  Turnpenney" with 1 M_dot_sun.
+- Bug fixes:
+  - The nominal value is now included exactly in the D_ORB, M_DOT and B_PL grids. v1.2
+    took the closest grid point, which could change the nominal flux by up to a factor
+    of 2 between studies.
+  - The TXT values written "at r_orb" are those of the nominal grid point in every
+    study. In M_DOT and B_PL they were those of the first grid point.
+- Fixes in the estimate of the stellar field: a KeyError (`e_bfield_star`) in table
+  mode, an undefined table in single-target mode, and an undefined field at Ro = 0.13.
+- `constants.py`: the comment on `bfield_earth` is corrected (value unchanged).
+
+Checked: with the v1.2 reference table, v1.5 gives the v1.2 nominal values within
+0-10 %, the effect of the exact nominal grid point. The three studies give the same
+nominal values.
+
 ## v1.2 (2026-12-20): input options and figures
 
 No change in any numerical result: screen output, CSV and TXT files are identical
