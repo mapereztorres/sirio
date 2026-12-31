@@ -9,6 +9,9 @@ M_star =  0.5 * M_sun    # Stellar mass in g, (extracted from Table 1, page 3)
 P_rot_star = 4   * day   # Rotation period  of star, in sec  (extracted from Table 1, page 3)
 B_star =  2000               # Stellar surface magnetic field (in page 12 they say they use B=16-214G for this type of slow rotating 
                             #M-drawf, but as we detected the system at L-band, 1-2GHz, we assume at least B_star=360G bc 2.8x360~1GHz)
+# B_star is the large-scale (dipolar) field at the equator. Optionally, give the total surface
+# field (Zeeman), which sets the ECM frequency and bandwidth; without it, B_star is used:
+#B_surface = 2000           # Total stellar surface magnetic field, in Gauss (see setup.py)
     
 Exoplanet='test b' #in this case, we have a brown dwarf, not an exoplanet
 M_Jupiter= 317.8*M_earth

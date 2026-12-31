@@ -142,22 +142,21 @@ for indi in planet_array:
         print(f'RUNNING SIRIO FOR EXOPLANET {planet_array[indi]}: {Exoplanet}\n')
     else: 
         print(f'RUNNING SIRIO FOR EXOPLANET {Exoplanet}\n')
-    # Fill B_star column if empty. Uses original units from table
-    # B_star - stellar magnetic field at the equator, in Gauss
-    if pd.isna(B_star):
-         B_star= spi.B_starmass(star_mass=data['mass_star(m_sun)'][indi],Prot=data['p_rot(days)'][indi])
-         data['bfield_star(gauss)'][indi]=B_star
-         # Eventually include uncertainties in B _star
-         data['e_bfield_star'][indi]='TBD'
+    # Stellar fields: B_star (large scale: extrapolation, wind confinement) and
+    # B_surface (total surface field: ECM frequency and bandwidth); see setup.py
+    if INPUT_TABLE == True:
+        B_surface_in = data['bfield_surface(gauss)'][indi] if 'bfield_surface(gauss)' in data.columns else None
+    else:
+        B_surface_in = imported_parameters.__dict__.get('B_surface', None)
+    B_star, B_surface, field_notes = spi.get_stellar_fields(B_star, B_surface_in, M_star/M_sun, P_rot_star/day)
+    for note in field_notes:
+        print('NOTE: ' + note)
+    print(f'B_star (large scale) = {B_star:.1f} G, B_surface (total) = {B_surface:.0f} G')
     Exoplanet=Exoplanet.replace("'s","")
     starname=starname.replace("'s","")
 
-    B_star_copy=np.copy(B_star)
-    B_spi = B_star * (R_SPI)**-3                        # Magnetic field where the SPI emission takes place (R_SPI)  
-    B_star=np.copy(B_star_copy)
-    altitude = (B_star/B_spi)**(1/3)
-    #nu_ecm = 2.8e6 * B_star # cyclotron freq, in Hz
-    print('Aquí: '); print(type(R_SPI))
+    B_spi = B_surface * (R_SPI)**-3                     # Magnetic field where the SPI emission takes place (R_SPI)  
+    altitude = (B_surface/B_spi)**(1/3)
     # cyclotron (= ECM) frequency, and ECM bandwith, in Hz
     nu_ecm = e * B_spi/(2*np.pi * m_e * c) 
     Delta_nu_cycl = nu_ecm 
@@ -204,12 +203,16 @@ for indi in planet_array:
     if STUDY == "D_ORB":
         Nsteps = int(2*d_orb_max)
         d_orb  = np.linspace(1.02, d_orb_max, Nsteps) * R_star # Array of (orbital) distances to the star, in cm 
+        d_orb  = spi.insert_nominal(d_orb, r_orb) # include the planet orbit exactly
+        Nsteps = len(d_orb)
         #d_orb  = np.linspace(1.02, r_orb/R_star, 2)
         M_star_dot_arr = np.array([M_star_dot]) # Convert to a numpy array of 1 element for safety reasons
     elif STUDY == "M_DOT":
         d_orb  = np.array([r_orb])
         Nsteps = int(M_DOT_STRETCH * np.log10(M_DOT_MAX/M_DOT_MIN))
         M_star_dot_arr = np.logspace(np.log10(M_DOT_MIN), np.log10(M_DOT_MAX), Nsteps)
+        M_star_dot_arr = spi.insert_nominal(M_star_dot_arr, M_star_dot) # include the nominal mass-loss rate exactly
+        Nsteps = len(M_star_dot_arr)
     elif STUDY == "B_PL":
         Nsteps = round( (B_PL_MAX - B_PL_MIN) / STEP)
         d_orb = np.array([r_orb])
@@ -362,6 +365,7 @@ for indi in planet_array:
             if STUDY == "B_PL":
                 B_planet_Sano = B_planet_arr # Planet magnetic field at r_orb. 1-element array, in Gauss. 
                 B_planet_arr  = np.linspace(B_PL_MIN, B_PL_MAX, Nsteps)
+                B_planet_arr  = spi.insert_nominal(B_planet_arr, B_planet_Sano) # include the nominal planetary field exactly
                 
 
                     
@@ -748,7 +752,7 @@ for indi in planet_array:
             outfileTXT = os.path.join(FOLDER + '/TXT/' +outfile+'.txt')
             out_to_file = OutputWriter(outfileTXT)
 
-            out_to_file.write_parameters(T_corona, M_star_dot, mu, d, R_star, M_star, P_rot_star, B_star, Exoplanet, Rp, Mp, r_orb, P_orb, loc_pl, M_star_dot_loc, n_base_corona,
+            out_to_file.write_parameters(T_corona, M_star_dot, mu, d, R_star, M_star, P_rot_star, B_star, Exoplanet, Rp, Mp, r_orb, P_orb, closest_index, M_star_dot_loc, n_base_corona,
                 nu_plasma_corona, nu_ecm, Flux_r_S_min, Flux_r_S_max, rho_sw_planet, n_sw_planet, v_sw_base, Flux_r_S_Z_min,
                 Flux_r_S_Z_max, v_sw, v_rel, v_alf, M_A, B_sw,Bplanet_field, Rmp, R_obs,x_larger_rms,x_smaller_rms,STUDY,Omega_min, Omega_max,R_obs_normalized,x_superalfv,
                 Flux_r_S_inter_planet,Flux_reconnect_inter_planet,Flux_sb_inter_planet)

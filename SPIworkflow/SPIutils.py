@@ -11,6 +11,18 @@ import math as math
 
 # FUNCTION DEFINITIONS 
 
+def insert_nominal(grid, nominal):
+    """Return the sorted grid with the nominal value added to it.
+
+    The value for the planet (e.g., in the comparison of all targets) is
+    taken at the grid point closest to the nominal parameter. Adding the
+    nominal value to the grid makes that point exact. If the nominal value
+    lies outside the grid, the grid is extended to include it.
+    """
+    nominal = float(np.ravel(nominal)[0])
+    return np.unique(np.append(grid, nominal))
+
+
 def get_velocity_comps(M_star, d_orb, P_rot_star):
     """ 
     OUTPUT: v_orb - Orbital/Keplerian speed of planet (array), in cm/s
@@ -678,15 +690,66 @@ def B_starmass(star_mass,Prot):
   alpha_fast=-0.11
   tau_mass=10**(C+D*star_mass+E*star_mass**2)
   Ro_mass=Prot/tau_mass
-  if Ro_mass>0.13:
-    print('Slow rotator')
+  if Ro_mass >= 0.13:   # slow rotator
     B_mass= 199*Ro_mass**alpha
-  elif Ro_mass<0.13:
-    print('Fast rotator')
+  else:                 # fast rotator
     B_mass= 2050*Ro_mass**alpha_fast    
-  else:
-    print('Uncertain regime: Ro=',Ro_mass)
   return B_mass
+
+
+def large_scale_fraction(star_mass):
+    """Fraction of the total (Zeeman) surface field that is large scale (ZDI),
+    F_LS = <|B_V|>_ZDI / <B>_Zeeman, interpolated linearly in log10(F_LS) between the
+    points (F_LS_MASS, F_LS_VALUES) of setup.py, and constant outside them.
+
+    INPUT : star_mass - stellar mass, in solar units
+    """
+    return float(10**np.interp(star_mass, F_LS_MASS, np.log10(F_LS_VALUES)))
+
+
+def get_stellar_fields(B_star, B_surface, star_mass, Prot):
+    """Large-scale and total surface fields of the star, in Gauss.
+
+    B_star    : large-scale (dipolar) field at the equator (extrapolation, wind
+                confinement). NaN if not given.
+    B_surface : total surface field (ECM frequency and bandwidth). NaN if not given;
+                None if the input has no such column or variable (older inputs).
+    star_mass : stellar mass, in solar units
+    Prot      : stellar rotation period, in days
+
+    A missing B_surface is estimated with B_starmass (Reiners+22 <B>, a Zeeman field);
+    a missing B_star is large_scale_fraction(M) * B_surface. Without a B_surface column,
+    B_star is used for both, as in earlier versions.
+    Returns B_star, B_surface and a list of notes for the screen output.
+    """
+    notes = []
+    B_star = float(B_star) if B_star is not None and not pd_isna(B_star) else np.nan
+    if B_surface is None:
+        if np.isfinite(B_star):
+            notes.append('No B_surface given: B_star is also used for the ECM frequency')
+            return B_star, B_star, notes
+        B_surface = np.nan
+    B_surface = float(B_surface) if not pd_isna(B_surface) else np.nan
+    if not np.isfinite(B_surface):
+        B_surface = B_starmass(star_mass, Prot)
+        notes.append(f'B_surface estimated from mass and rotation (Reiners+22): {B_surface:.0f} G')
+    if not np.isfinite(B_star):
+        f_ls = large_scale_fraction(star_mass)
+        B_star = f_ls * B_surface
+        notes.append(f'B_star estimated as F_LS * B_surface = {f_ls:.3f} * {B_surface:.0f} G = {B_star:.1f} G')
+    return B_star, B_surface, notes
+
+
+def pd_isna(x):
+    """True for None, NaN or an empty string."""
+    if x is None:
+        return True
+    if isinstance(x, str):
+        return x.strip() == ''
+    try:
+        return bool(np.isnan(x))
+    except TypeError:
+        return False
 
 def B_color(starname,star_mass,Prot):
   #in development

@@ -40,6 +40,20 @@ to use before.
 
 ## Release notes
 
+### v1.5 (2026-12-31): stellar fields
+
+**Predicted flux densities change, for most targets by factors of 3-30: results
+obtained with v1.2 should be recomputed.** The physics is that of v1.2.
+
+* Two stellar fields. The large-scale field (`bfield_star`) is extrapolated to the
+  orbit. The total surface field (`bfield_surface`, new and optional) sets the ECM
+  frequency. A missing field is estimated.
+* Coherent fields for every target of the reference table, from ZDI maps and Zeeman
+  measurements.
+* Bug fixes: the nominal value is included exactly in every grid, and the TXT values
+  are those of the nominal point in every study.
+* `docs/version-comparison.md` compares the nominal values with v1.2.
+
 ### v1.2 (2026-12-20): input options and figures
 
 Same numerical results as v1.1.1. New options and clearer figures, several of
